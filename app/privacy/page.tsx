@@ -71,8 +71,26 @@ export default function PrivacyPage() {
 
       <h2 style={{ fontSize: 20, marginTop: 28 }}>Your choices</h2>
       <p>
-        Do not submit personal information you do not want processed. To ask for a saved flagged post to be removed,
-        or for any question about this policy, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        Do not submit personal information you do not want processed. To have a saved post removed, see
+        {' '}<a href="#delete">Delete your data</a> below. For any other question about this policy, write to
+        {' '}<a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+      </p>
+
+      <h2 id="delete" style={{ fontSize: 20, marginTop: 28 }}>Delete your data</h2>
+      <ol>
+        <li>
+          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> with the subject &quot;Delete my data&quot; and paste the text
+          of the post you checked, so we can find it.
+        </li>
+        <li>
+          We delete the saved post and its check result (verdict, explanation, sources, suggested reply) within 30 days
+          and reply to confirm.
+        </li>
+      </ol>
+      <p>
+        Nothing else needs deleting: images, voice, IP addresses and posts that were found authentic are not stored.
+        Usage statistics are kept by Google Analytics under its own data-retention settings and cannot be tied to a
+        submitted post. There are no accounts, so there is no account to delete.
       </p>
 
       <h2 style={{ fontSize: 20, marginTop: 28 }}>Changes</h2>

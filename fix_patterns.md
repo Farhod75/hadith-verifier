@@ -3737,3 +3737,21 @@ tests: accessibility spec opens /?admin=1; two new tests (tab hidden on /, shown
 **Status:** FIXED
 
 ---
+
+## PATTERN 458: Play's Data safety asks for a deletion-request URL with steps, scope and retention
+
+**Date:** 2026-12-01  **Repo:** hadith-verifier  **Severity:** blocker (Play listing)
+
+**What happened.** Answering "yes, users can request deletion" in Data safety requires a "Delete data URL" whose page
+gives the steps, what is deleted or kept, and any retention period. The privacy page (P456) had one line.
+
+**Fix.** app/privacy/page.tsx: section "Delete your data" (#delete) - email hadithverifier@gmail.com with the post
+text; the saved post and its result are deleted within 30 days (operator agreed to the 30 days); images, voice, IPs
+and authentic posts are never stored; Google Analytics keeps statistics under its own retention settings. Data
+safety's Delete data URL is hadithverifier.com/privacy#delete.
+
+**Tripwire:** a new stored data type without a line in #delete.
+
+**Status:** DONE
+
+---
