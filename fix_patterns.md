@@ -3718,3 +3718,22 @@ same commit.
 **Status:** DONE
 
 ---
+
+## PATTERN 457: the admin queue tab was public, so a store reviewer would hit a password wall
+
+**Date:** 2026-12-01  **Repo:** hadith-verifier  **Severity:** blocker (Play review)
+
+**What happened.** Play Console's "Sign in details" asks whether any part of the app is restricted. The Admin queue
+tab was in the tab bar for everyone and opened only with the operator's password (P364). Answering "no" would be
+untrue and risk rejection; answering "yes" means giving Google the admin password.
+
+**Fix.** app/page.tsx: the Admin tab and the "view in admin queue" button appear only when the page is opened with
+`?admin` (hadithverifier.com/?admin=1), which also opens that tab. The queue API is unchanged and still refuses
+without a session. A footer link to /privacy (P456) - Google requires the policy to be reachable inside the app.
+tests: accessibility spec opens /?admin=1; two new tests (tab hidden on /, shown with ?admin; privacy link href).
+
+**Tripwire:** an operator-only screen added to the public tab bar.
+
+**Status:** FIXED
+
+---

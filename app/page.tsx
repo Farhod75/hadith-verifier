@@ -115,6 +115,14 @@ export default function Home() {
   // P396: Android's Share menu opens the installed app at /?title=&text=&url= (app/manifest.ts
   // share_target). Put what was shared into the post box, then drop it from the address bar so a
   // reload does not bring it back. Nothing is analysed until the user presses the button.
+  // P457: the admin queue is the operator's tool, not a user feature. Its tab is shown only when
+  // the page is opened with ?admin (hadithverifier.com/?admin=1), so a store reviewer or a visitor
+  // never meets a password wall. The API still refuses without an admin session (P364).
+  const [showAdmin, setShowAdmin] = useState(false)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('admin')) { setShowAdmin(true); setTab('admin') }
+  }, [])
+
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
     const shared = sharedText(p.get('title'), p.get('text'), p.get('url'))
@@ -324,7 +332,7 @@ export default function Home() {
             { key: 'sources', label: tr.tabSources },
             { key: 'admin',   label: tr.tabAdmin + (queue.length ? ` (${queue.length})` : '') },
             { key: 'search',  label: `🔍 ${tr.tabSearch || 'Search'}` },
-          ] as { key: Tab; label: string }[]).map(({ key, label }) => (
+          ] as { key: Tab; label: string }[]).filter(t => t.key !== 'admin' || showAdmin).map(({ key, label }) => (
             <button key={key} onClick={() => setTab(key)}
               className={`px-4 py-2 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors ${tab === key ? 'border-emerald-600 text-emerald-700 font-semibold' : 'border-transparent text-gray-600 hover:text-emerald-700'}`}>
               {label}
@@ -483,7 +491,7 @@ export default function Home() {
                     </div>
                     <div className="flex gap-2 mt-3">
                       <CopyButton text={result.suggested_comment} label={tr.copyComment} />
-                      {['fabricated','weak'].includes(result.verdict) && (
+                      {showAdmin && ['fabricated','weak'].includes(result.verdict) && (
                         <button onClick={() => setTab('admin')}
                           className="text-sm px-4 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">{tr.viewInAdminQueue}</button>
                       )}
@@ -919,6 +927,10 @@ export default function Home() {
           </div>
         )}
 
+        {/* P457: Google Play requires the privacy policy to be reachable inside the app */}
+        <footer className="mt-10 mb-4 text-center text-xs text-gray-500">
+          <a href="/privacy" data-testid="privacy-link" className="hover:text-emerald-700 underline">Privacy</a>
+        </footer>
       </main>
     </div>
   )

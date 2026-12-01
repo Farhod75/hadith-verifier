@@ -269,3 +269,17 @@ test.describe('AI — Real API validation @real-api', () => {
     expect(text).not.toContain('undefined')
   })
 })
+
+
+// P457: the admin queue tab is hidden from visitors; the privacy link is on every page view
+test.describe('P457 - admin tab hidden, privacy link shown', () => {
+  test('no admin tab without ?admin, privacy link present', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('button').filter({ hasText: /admin queue/i })).toHaveCount(0)
+    await expect(page.getByTestId('privacy-link')).toHaveAttribute('href', '/privacy')
+  })
+  test('?admin shows the admin tab', async ({ page }) => {
+    await page.goto('/?admin=1')
+    await expect(page.locator('button').filter({ hasText: /admin queue/i })).toHaveCount(1)
+  })
+})

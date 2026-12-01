@@ -27,6 +27,10 @@
 - Runs as a webhook on hadithverifier.com - no separate server
 - "Not a fatwa" line under every answer
 
+### Admin queue only at /?admin (P457)
+- The Admin tab is hidden from visitors and store reviewers; the operator opens hadithverifier.com/?admin=1
+- Footer link to the privacy policy on the main page
+
 ### Privacy policy page (P456) - hadithverifier.com/privacy
 - Required by Google Play for com.hadithverifier.app; written from the code, not from memory
 - Contact for privacy questions: hadithverifier@gmail.com

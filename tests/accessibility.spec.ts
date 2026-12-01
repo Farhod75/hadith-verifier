@@ -41,7 +41,7 @@ test.describe('Accessibility — WCAG 2.1 AA (axe-core)', () => {
   })
 
   test('admin queue tab should have no violations', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?admin=1')   // P457: the tab exists only with ?admin
     await page.locator('button').filter({ hasText: /admin queue/i }).click()
     await page.waitForTimeout(1000)
     const results = await new AxeBuilder({ page })
