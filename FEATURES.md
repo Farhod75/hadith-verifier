@@ -27,6 +27,10 @@
 - Runs as a webhook on hadithverifier.com - no separate server
 - "Not a fatwa" line under every answer
 
+### Privacy policy page (P456) - hadithverifier.com/privacy
+- Required by Google Play for com.hadithverifier.app; written from the code, not from memory
+- Contact for privacy questions: hadithverifier@gmail.com
+
 ### Installable app with the Share menu (P396) ✅ live 2026-11-11
 - "Install app" button where the browser offers it; once installed, HV is in Android's Share menu
 - A shared post lands in the post box; nothing is analysed until the user presses the button

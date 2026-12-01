@@ -3688,3 +3688,33 @@ and `emptyHint` in all six interface languages. Checked at 400x860 on localhost:
 **Status:** FIXED
 
 ---
+
+## PATTERN 456: HV had no privacy policy page, and Google Play requires one
+
+**Date:** 2026-12-01  **Repo:** hadith-verifier  **Severity:** blocker (Play release)
+
+**What happened.** Setting up com.hadithverifier.app in Play Console, the first "App content" task is a privacy
+policy URL. hadithverifier.com had no such page. A policy written from memory would describe what we think the app
+does, not what it does.
+
+**Fix.** app/privacy/page.tsx (hadithverifier.com/privacy), every line checked against the code on 2026-12-01:
+submitted text/images go to Anthropic (lib/analyze.ts); problem verdicts are saved to flagged_posts (lib/queue-row.ts:
+post text and the analysis, no identity); the IP is used only by the in-memory rate limiter (lib/analyze-limit.ts);
+voice search uses the device's speech recognition (components/SpeechInput.tsx) and the transcript goes to
+/api/voice-intent (Anthropic); read-aloud goes to ElevenLabs (/api/tts); bot videos are transcribed by ElevenLabs;
+Google Analytics in app/layout.tsx. No accounts, no ads. Contact: hadithverifier@gmail.com - a dedicated address
+the operator created so his own stays private.
+
+**Also.** The first commit of this change emptied fix_patterns.md: a helper script opened the file for writing and
+then raised (an invalid newline argument), leaving it truncated. The pre-push hook blocked the push; the commit was
+undone and the file restored from HEAD. Write files by building the full text first and opening for write last.
+
+**Lesson:** a privacy policy is a description of the code; change it in the same commit as anything that changes
+what the app collects or sends.
+
+**Tripwire:** a new third-party call, a new table insert, or analytics/ads added without app/privacy/page.tsx in the
+same commit.
+
+**Status:** DONE
+
+---
