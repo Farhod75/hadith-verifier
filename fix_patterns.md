@@ -3755,3 +3755,21 @@ safety's Delete data URL is hadithverifier.com/privacy#delete.
 **Status:** DONE
 
 ---
+
+## PATTERN 459: TWA shows the browser bar unless assetlinks.json carries the Play App Signing key
+
+**Date:** 2026-12-01  **Repo:** hadith-verifier  **Severity:** major (Android app)
+
+**What happened.** With Play App Signing, Google re-signs the bundle with its own key. A Trusted Web Activity only
+runs full-screen when https://hadithverifier.com/.well-known/assetlinks.json lists that key's SHA-256; the site had
+no assetlinks.json at all, so the Play build would open with a Chrome address bar.
+
+**Fix.** public/.well-known/assetlinks.json with package com.hadithverifier.app and the App signing key SHA-256 from
+Play Console > App integrity > App signing (copied from Play's own Digital Asset Links snippet).
+
+**Tripwire:** a key change or upload-key reset in Play Console without updating assetlinks.json; also check the file
+returns 200 with application/json after any change to middleware or next.config headers.
+
+**Status:** DONE
+
+---
