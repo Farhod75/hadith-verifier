@@ -3773,3 +3773,36 @@ returns 200 with application/json after any change to middleware or next.config 
 **Status:** DONE
 
 ---
+## PATTERN 460: Android app header under the status bar - language switcher can't be tapped
+
+**Date:** 2026-12-04  **Repo:** hadith-verifier  **Severity:** major (Android app)
+
+**What happened.** On the Play build (TWA, target SDK 36) the page is drawn edge-to-edge: the top of the header,
+including the language switcher, sat under the green status bar, so taps on it did nothing; the footer sat under the
+navigation bar. Operator report with Android screenshots, 2026-12-04. Desktop and mobile browsers were fine.
+
+**Fix.** app/layout.tsx viewport adds viewportFit 'cover' (makes env(safe-area-inset-*) real); app/globals.css pads
+body with the four safe-area insets (0 in a normal browser). Test: viewport meta contains viewport-fit=cover.
+
+**Tripwire:** a fixed or sticky element at the top or bottom that ignores safe-area insets; check on the Android app
+after any header change.
+
+**Status:** FIXED (verify on the phone after deploy)
+
+---
+
+## PATTERN 461: Reply in - Arabic removed
+
+**Date:** 2026-12-04  **Repo:** hadith-verifier  **Severity:** minor (product decision)
+
+**What happened.** Operator: remove AR from the Reply in buttons (the audience is EN/UZ/RU/TJ).
+
+**Fix.** app/page.tsx Reply in buttons are en, uz, ru, tj; Arabic UI language now defaults the reply to English. The
+API still accepts lang 'ar' (tests and the bot use it). Test 'Reply in offers EN UZ RU TJ and no AR' replaces the
+old AR rendering test.
+
+**Tripwire:** re-adding 'ar' to the Reply in list, or appLang ar mapping back to replyLang ar.
+
+**Status:** DONE
+
+---

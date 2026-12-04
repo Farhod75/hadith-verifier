@@ -63,7 +63,9 @@ export const metadata: Metadata = {
   ],
 }
 
-export const viewport: Viewport = { themeColor: '#047857' }
+// P460: viewport-fit=cover makes env(safe-area-inset-*) real inside the Android app (TWA, target SDK 35+
+// is edge-to-edge), so globals.css can keep the header out from under the status bar.
+export const viewport: Viewport = { themeColor: '#047857', viewportFit: 'cover' }
 
 export default function RootLayout({
   children,

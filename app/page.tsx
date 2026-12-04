@@ -136,7 +136,7 @@ export default function Home() {
   useEffect(() => {
     if (appLang === 'uz_latin' || appLang === 'uz_cyrillic') setReplyLang('uz')
     else if (appLang === 'ru') setReplyLang('ru')
-    else if (appLang === 'ar') setReplyLang('ar')
+    else if (appLang === 'ar') setReplyLang('en') // P461: no Arabic reply option; Arabic UI replies in English
     else if (appLang === 'tj') setReplyLang('tj') // Tajik → Russian TTS fallback
     else setReplyLang('en')
   }, [appLang])
@@ -416,7 +416,7 @@ export default function Home() {
                   className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">{tr.clear}</button>
                 <div className="ml-auto flex gap-1 items-center">
                   <span className="text-xs text-gray-400 mr-1">{tr.replyIn}</span>
-                  {(['en', 'uz', 'ar', 'ru', 'tj'] as ReplyLang[]).map(l => (
+                  {(['en', 'uz', 'ru', 'tj'] as ReplyLang[]).map(l => ( /* P461: AR removed from Reply in */
                     <button key={l} onClick={() => setReplyLang(l)}
                       className={`text-xs px-3 py-1 rounded-full border ${replyLang === l ? 'bg-emerald-600 text-white border-emerald-600' : 'border-gray-300 text-gray-600'}`}>
                       {l.toUpperCase()}

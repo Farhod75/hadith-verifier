@@ -209,16 +209,18 @@ test.describe('Language switching (CT-GenAI)', () => {
     expect(/[А-Яа-яЎўҚқҒғҲҳa-zA-Z]/.test(text)).toBe(true)
   })
 
-  test('should render Arabic when AR selected', async ({ page }) => {
-    await mockAnalyze(page, 'ar')
+  test('Reply in offers EN UZ RU TJ and no AR (P461)', async ({ page }) => {
     await page.goto('/')
-    await page.locator('textarea').first().fill(FABRICATED_POSTS.uzbek)
-    await page.locator('text=Reply in:').locator('..').getByRole('button', { name: 'AR' }).click()
-    await page.getByTestId('analyze-button').click()
-    const text = await getCommentText(page)
-    expect(text).not.toMatch(/^__.*__$/)
-    expect(text.length).toBeGreaterThan(10)
-    expect(/[\u0600-\u06FFa-zA-Z]/.test(text)).toBe(true)
+    const row = page.locator('text=Reply in:').locator('..')
+    await expect(row.getByRole('button', { name: 'AR', exact: true })).toHaveCount(0)
+    for (const name of ['EN', 'UZ', 'RU', 'TJ']) {
+      await expect(row.getByRole('button', { name, exact: true })).toBeVisible()
+    }
+  })
+
+  test('viewport opts into safe areas for the Android app (P460)', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /viewport-fit=cover/)
   })
 
   test('should render Russian when RU selected', async ({ page }) => {
