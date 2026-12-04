@@ -126,30 +126,18 @@ test.describe('Accessibility — Specific WCAG criteria', () => {
 })
 
 // ─────────────────────────────────────────────────────────────
-// SUITE 3: RTL accessibility (Arabic language)
+// SUITE 3: language menu (Arabic removed, P462 - the RTL suite went with it)
 // ─────────────────────────────────────────────────────────────
-test.describe('Accessibility — RTL layout (Arabic)', () => {
+test.describe('Language menu', () => {
 
-  test('page should have no violations in Arabic mode', async ({ page }) => {
+  test('offers EN, UZ Latin, UZ Cyrillic, RU, TJ and no Arabic (P462)', async ({ page }) => {
     await page.goto('/')
     await page.locator('header button').filter({ hasText: /English/ }).click()
-    await page.getByText('العربية').click()
-    await page.waitForTimeout(500)
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .disableRules(['color-contrast'])
-      .analyze()
-    expect(results.violations).toEqual([])
-  })
-
-  test('Arabic mode should set dir=rtl on page', async ({ page }) => {
-    await page.goto('/')
-    await page.locator('header button').filter({ hasText: /English/ }).click()
-    await page.getByText('العربية').click()
-    await page.waitForTimeout(500)
-    // Next 16 renders a hidden <div> first in <body>; target the app root, not the first div
-    const dir = await page.locator('div.min-h-screen').first().getAttribute('dir')
-    expect(dir).toBe('rtl')
+    const menu = page.locator('header')
+    for (const label of ['English', "O'zbek", 'Ўзбек', 'Русский', 'Тоҷикӣ']) {
+      await expect(menu.getByRole('button', { name: new RegExp(label) })).toBeVisible()
+    }
+    await expect(menu.getByText('العربية')).toHaveCount(0)
   })
 })
 

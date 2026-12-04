@@ -10,7 +10,7 @@ export const APP_LANGUAGES = [
   { code: 'uz_latin'    as AppLang, label: "O'zbek",    flag: 'UZ', dir: 'ltr' },
   { code: 'uz_cyrillic' as AppLang, label: 'Ўзбек',     flag: 'UZ', dir: 'ltr' },
   { code: 'ru'          as AppLang, label: 'Русский',   flag: 'RU', dir: 'ltr' },
-  { code: 'ar'          as AppLang, label: 'العربية',   flag: 'AR', dir: 'rtl' },
+  // P462: Arabic removed from the language menu (operator 2026-12-04). The 'ar' translations stay for now.
   { code: 'tj'          as AppLang, label: 'Тоҷикӣ',   flag: 'TJ', dir: 'ltr' },
 ]
 

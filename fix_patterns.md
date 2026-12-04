@@ -3806,3 +3806,20 @@ old AR rendering test.
 **Status:** DONE
 
 ---
+
+## PATTERN 462: Language menu - Arabic removed
+
+**Date:** 2026-12-04  **Repo:** hadith-verifier  **Severity:** minor (product decision)
+
+**What happened.** After P461 (AR out of Reply in) the operator asked to remove Arabic from the header language menu
+as well (screenshot from the Android app).
+
+**Fix.** lib/i18n.ts APP_LANGUAGES drops the 'ar' entry; the AppLang type and the 'ar' translations stay, so nothing
+else breaks. tests/accessibility.spec.ts: the Arabic RTL suite is replaced by a menu test (EN, UZ Latin, UZ Cyrillic,
+RU, TJ visible; no Arabic).
+
+**Tripwire:** a stored or URL-supplied appLang of 'ar' would find no menu entry; appLang is not persisted today.
+
+**Status:** DONE
+
+---
