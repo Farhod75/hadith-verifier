@@ -285,3 +285,13 @@ test.describe('P457 - admin tab hidden, privacy link shown', () => {
     await expect(page.locator('button').filter({ hasText: /admin queue/i })).toHaveCount(1)
   })
 })
+
+test.describe('Speak button follows the UI language (P463)', () => {
+  test('Russian UI shows Говорить', async ({ page }) => {
+    await page.goto('/')
+    if (await page.getByRole('button', { name: /Speak/ }).count() === 0) test.skip(true, 'speech input not supported in this browser')
+    await page.locator('header button').filter({ hasText: /English/ }).first().click()
+    await page.locator('header').getByRole('button', { name: /Русский/ }).click()
+    await expect(page.getByRole('button', { name: /Говорить/ }).first()).toBeVisible()
+  })
+})

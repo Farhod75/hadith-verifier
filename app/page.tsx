@@ -108,6 +108,8 @@ export default function Home() {
   const fileInputRef    = useRef<HTMLInputElement>(null)
   const duaFileInputRef = useRef<HTMLInputElement>(null)
   const tr  = t(appLang)
+  // P463: Speak button and its messages in the UI language
+  const speechLabels = { speak: tr.speakBtn, stop: tr.stopBtn, speakTitle: tr.speakTitle, stopTitle: tr.stopTitle, denied: tr.micDenied, noSpeech: tr.micNoSpeech, network: tr.micNetwork }
   const dir = getDir(appLang)
 
   useEffect(() => { if (tab === 'admin') fetchQueue() }, [tab])
@@ -364,7 +366,7 @@ export default function Home() {
                     dir="auto" />
                   {emptyTry && <p data-testid="empty-hint" className="text-xs text-red-600 mt-1" dir="auto">{tr.emptyHint}</p>}
                   <div className="mt-2">
-                    <SpeechInput lang={replyLang === 'uz' ? 'uz' : replyLang === 'ru' ? 'ru' : replyLang === 'ar' ? 'ar' : 'en'} disabled={loading}
+                    <SpeechInput labels={speechLabels} lang={replyLang} disabled={loading}
                       onTranscript={async (transcript) => {
                         setPostText(prev => prev ? prev + ' ' + transcript : transcript)
                         try {
@@ -444,7 +446,7 @@ export default function Home() {
                   <div className={`font-medium mb-2 ${vs.text}`}>{result.claim_summary}</div>
                   <div className={`text-sm leading-relaxed ${vs.text}`}>{result.analysis}</div>
                   <div className="mt-3 pt-3 border-t border-black/5">
-                    <TTSPlayer text={result.analysis} lang={replyLang} label="Listen to analysis" />
+                    <TTSPlayer text={result.analysis} lang={replyLang} label={tr.listenAnalysis} />
                   </div>
                   {result.red_flags?.length > 0 && (
                     <div className="mt-3">
@@ -487,7 +489,7 @@ export default function Home() {
                     <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">{tr.readyToPost} ({replyLang.toUpperCase()})</div>
                     <div className="bg-gray-50 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap" dir="auto">{result.suggested_comment}</div>
                     <div className="mt-3">
-                      <TTSPlayer text={result.suggested_comment} lang={replyLang} label="Listen to comment" />
+                      <TTSPlayer text={result.suggested_comment} lang={replyLang} label={tr.listenComment} />
                     </div>
                     <div className="flex gap-2 mt-3">
                       <CopyButton text={result.suggested_comment} label={tr.copyComment} />
@@ -526,7 +528,7 @@ export default function Home() {
                   <textarea value={duaText} onChange={e => setDuaText(e.target.value)} placeholder={tr.duaPlaceholder}
                     className="w-full min-h-28 text-sm border border-gray-200 rounded-lg p-3 resize-y focus:outline-none focus:border-emerald-500 bg-gray-50" dir="auto" />
                   <div className="mt-2">
-                    <SpeechInput lang="ar" disabled={duaLoading}
+                    <SpeechInput labels={speechLabels} lang="ar" disabled={duaLoading}
                       onTranscript={transcript => setDuaText(prev => prev ? prev + ' ' + transcript : transcript)} />
                   </div>
                   <div className="flex gap-2 mt-2 flex-wrap items-center">
@@ -584,7 +586,7 @@ export default function Home() {
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
                       <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">{tr.correctArabic}</div>
                       <div className="text-2xl text-right leading-loose text-gray-900 p-3 bg-gray-50 rounded-lg" dir="rtl">{duaResult.corrected_arabic}</div>
-                      <div className="mt-3"><TTSPlayer text={duaResult.corrected_arabic} lang="ar" label="Listen in Arabic" /></div>
+                      <div className="mt-3"><TTSPlayer text={duaResult.corrected_arabic} lang="ar" label={tr.listenArabic} /></div>
                       <div className="mt-3 flex justify-end"><CopyButton text={duaResult.corrected_arabic} label={tr.copyArabic} /></div>
                       {duaResult.source?.url && (
                         <div className="mt-3 text-xs text-gray-500">
@@ -771,7 +773,7 @@ export default function Home() {
                       )}
                       {item.suggested_comment && (
                         <div className="mb-3">
-                          <TTSPlayer text={item.suggested_comment} lang={item.lang || 'en'} label="Listen to comment" />
+                          <TTSPlayer text={item.suggested_comment} lang={item.lang || 'en'} label={tr.listenComment} />
                         </div>
                       )}
                       <div className="flex gap-2 flex-wrap">
@@ -815,7 +817,7 @@ export default function Home() {
                   placeholder={tr.searchPlaceholder}
                   className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 bg-gray-50" />
                 <div className="mt-2">
-                  <SpeechInput 
+                  <SpeechInput labels={speechLabels} 
                     lang={appLang === 'uz_cyrillic' || appLang === 'uz_latin' ? 'uz' : 
                           appLang === 'ar' ? 'ar' :
                           appLang === 'ru' ? 'ru' :

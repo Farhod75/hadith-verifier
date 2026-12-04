@@ -3827,3 +3827,22 @@ RU, TJ visible; no Arabic).
 **P462 follow-up (2026-12-04):** AR also dropped from the header subtitle in every UI language (lib/i18n.ts appSubtitle) and from the meta/OG description (app/layout.tsx).
 
 ---
+
+## PATTERN 463: Speak button and read-aloud labels were English in every UI language
+
+**Date:** 2026-12-04  **Repo:** hadith-verifier  **Severity:** minor (i18n)
+
+**What happened.** Operator screenshot (Android, Russian UI): "Speak" stayed in English; so did its tooltip and mic
+error messages, and the TTS buttons "Listen to analysis / comment / in Arabic". Also: the Analyze tab passed 'en' to
+SpeechInput when Reply in was TJ, and the Uzbek Cyrillic subtitle still listed АР.
+
+**Fix.** lib/i18n.ts: ten keys (speakBtn, stopBtn, speakTitle, stopTitle, micDenied, micNoSpeech, micNetwork,
+listenAnalysis, listenComment, listenArabic) in all six translations; Uzbek Cyrillic subtitle without АР.
+components/SpeechInput.tsx takes a labels prop (English fallback). app/page.tsx passes speechLabels to every
+SpeechInput, tr.* to the TTS labels, and lang={replyLang} on the Analyze tab. Test: Russian UI shows "Говорить".
+
+**Tripwire:** any new visible string in a component that does not come from tr.
+
+**Status:** DONE
+
+---

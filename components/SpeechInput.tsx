@@ -9,13 +9,26 @@ const SPEECH_LANG_MAP: Record<string, string> = {
   tj: 'ru-RU',   // Tajik not supported — Russian model closest
 }
 
+// P463: all visible text comes from the page in the UI language; English is the fallback.
+export type SpeechLabels = {
+  speak: string; stop: string; speakTitle: string; stopTitle: string
+  denied: string; noSpeech: string; network: string
+}
+const DEFAULT_LABELS: SpeechLabels = {
+  speak: 'Speak', stop: 'Stop', speakTitle: 'Tap to speak', stopTitle: 'Stop recording',
+  denied: 'Microphone access denied. Please allow mic access.',
+  noSpeech: 'No speech detected. Try again.', network: 'Network error. Check your connection.',
+}
+
 interface Props {
   onTranscript: (text: string) => void
   lang?: string
   disabled?: boolean
+  labels?: Partial<SpeechLabels>
 }
 
-export default function SpeechInput({ onTranscript, lang = 'en', disabled = false }: Props) {
+export default function SpeechInput({ onTranscript, lang = 'en', disabled = false, labels }: Props) {
+  const L = { ...DEFAULT_LABELS, ...(labels || {}) }
   const [listening, setListening] = useState(false)
   const [supported, setSupported] = useState(false)
   const [interimText, setInterimText] = useState('')
@@ -78,11 +91,11 @@ export default function SpeechInput({ onTranscript, lang = 'en', disabled = fals
       setListening(false)
       setInterimText('')
       if (event.error === 'not-allowed') {
-        setError('Microphone access denied. Please allow mic access in your browser.')
+        setError(L.denied)
       } else if (event.error === 'no-speech') {
-        setError('No speech detected. Try again.')
+        setError(L.noSpeech)
       } else if (event.error === 'network') {
-        setError('Network error. Check your connection.')
+        setError(L.network)
       } else {
         setError(`Speech error: ${event.error}`)
       }
@@ -107,7 +120,7 @@ export default function SpeechInput({ onTranscript, lang = 'en', disabled = fals
           type="button"
           onClick={listening ? stopListening : startListening}
           disabled={disabled}
-          title={listening ? 'Stop recording' : `Speak in ${lang.toUpperCase()} — click to start`}
+          title={listening ? L.stopTitle : L.speakTitle}
           className={`
             flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium
             transition-all duration-200 select-none
@@ -129,7 +142,7 @@ export default function SpeechInput({ onTranscript, lang = 'en', disabled = fals
               <span className="text-base leading-none">🎙</span>
             )}
           </span>
-          <span>{listening ? 'Stop' : 'Speak'}</span>
+          <span>{listening ? L.stop : L.speak}</span>
           {listening && (
             <span className="flex gap-0.5 items-end h-3">
               <span className="w-0.5 bg-red-500 rounded-full animate-bounce h-2" style={{ animationDelay: '0ms' }} />

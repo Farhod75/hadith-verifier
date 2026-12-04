@@ -18,6 +18,17 @@ export type Translations = {
   // Header
   appName: string
   appSubtitle: string
+  // P463: speech input and read-aloud labels
+  speakBtn: string
+  stopBtn: string
+  speakTitle: string
+  stopTitle: string
+  micDenied: string
+  micNoSpeech: string
+  micNetwork: string
+  listenAnalysis: string
+  listenComment: string
+  listenArabic: string
 
   // Tabs
   tabAnalyze: string
@@ -143,6 +154,16 @@ const translations: Record<AppLang, Translations> = {
   en: {
     appName: 'Hadith Verifier',
     appSubtitle: 'Hadith authentication · Dua corrector · EN · UZ · RU · TJ',
+    speakBtn: 'Speak',
+    stopBtn: 'Stop',
+    speakTitle: 'Tap to speak',
+    stopTitle: 'Stop recording',
+    micDenied: 'Microphone access denied. Please allow mic access.',
+    micNoSpeech: 'No speech detected. Try again.',
+    micNetwork: 'Network error. Check your connection.',
+    listenAnalysis: 'Listen to analysis',
+    listenComment: 'Listen to comment',
+    listenArabic: 'Listen in Arabic',
     tabAnalyze: 'Analyze post',
     tabDua: 'Dua corrector',
     tabSources: 'Sources',
@@ -244,6 +265,16 @@ const translations: Record<AppLang, Translations> = {
   uz_latin: {
     appName: 'Hadis Tekshiruvchi',
     appSubtitle: 'Hadis autentifikatsiyasi · Duo tuzatuvchi · UZ · RU · EN · TJ',
+    speakBtn: 'Gapirish',
+    stopBtn: 'Toʻxtatish',
+    speakTitle: 'Gapirish uchun bosing',
+    stopTitle: 'Yozishni toʻxtatish',
+    micDenied: 'Mikrofonga ruxsat berilmadi. Ruxsat bering.',
+    micNoSpeech: 'Ovoz aniqlanmadi. Qayta urinib koʻring.',
+    micNetwork: 'Tarmoq xatosi. Internetni tekshiring.',
+    listenAnalysis: 'Tahlilni tinglash',
+    listenComment: 'Izohni tinglash',
+    listenArabic: 'Arabchada tinglash',
     tabAnalyze: 'Postni tahlil qilish',
     tabDua: 'Duo tuzatuvchi',
     tabSources: 'Manbalar',
@@ -344,7 +375,17 @@ const translations: Record<AppLang, Translations> = {
   // ─── UZBEK CYRILLIC ───────────────────────────────────────
   uz_cyrillic: {
     appName: 'Ҳадис Текширувчи',
-    appSubtitle: 'Ҳадис аутентификацияси · Дуо тузатувчи · ЎЗ · РУ · АР · ИН · ТЖ',
+    appSubtitle: 'Ҳадис аутентификацияси · Дуо тузатувчи · ЎЗ · РУ · ИН · ТЖ',
+    speakBtn: 'Гапириш',
+    stopBtn: 'Тўхтатиш',
+    speakTitle: 'Гапириш учун босинг',
+    stopTitle: 'Ёзишни тўхтатиш',
+    micDenied: 'Микрофонга рухсат берилмади. Рухсат беринг.',
+    micNoSpeech: 'Овоз аниқланмади. Қайта уриниб кўринг.',
+    micNetwork: 'Тармоқ хатоси. Интернетни текширинг.',
+    listenAnalysis: 'Таҳлилни тинглаш',
+    listenComment: 'Изоҳни тинглаш',
+    listenArabic: 'Арабчада тинглаш',
     tabAnalyze: 'Постни таҳлил қилиш',
     tabDua: 'Дуо тузатувчи',
     tabSources: 'Манбалар',
@@ -446,6 +487,16 @@ const translations: Record<AppLang, Translations> = {
   ru: {
     appName: 'Верификатор Хадисов',
     appSubtitle: 'Аутентификация хадисов · Корректор дуа · RU · UZ · EN · TJ',
+    speakBtn: 'Говорить',
+    stopBtn: 'Стоп',
+    speakTitle: 'Нажмите, чтобы говорить',
+    stopTitle: 'Остановить запись',
+    micDenied: 'Нет доступа к микрофону. Разрешите доступ.',
+    micNoSpeech: 'Речь не распознана. Попробуйте ещё раз.',
+    micNetwork: 'Ошибка сети. Проверьте подключение.',
+    listenAnalysis: 'Прослушать анализ',
+    listenComment: 'Прослушать комментарий',
+    listenArabic: 'Прослушать на арабском',
     tabAnalyze: 'Анализ поста',
     tabDua: 'Корректор дуа',
     tabSources: 'Источники',
@@ -547,6 +598,16 @@ const translations: Record<AppLang, Translations> = {
   ar: {
     appName: 'موثِّق الحديث',
     appSubtitle: 'التحقق من الأحاديث · تصحيح الأدعية · UZ · RU · EN · TJ',
+    speakBtn: 'تحدث',
+    stopBtn: 'إيقاف',
+    speakTitle: 'اضغط للتحدث',
+    stopTitle: 'إيقاف التسجيل',
+    micDenied: 'تم رفض الوصول إلى الميكروفون.',
+    micNoSpeech: 'لم يتم اكتشاف كلام. حاول مرة أخرى.',
+    micNetwork: 'خطأ في الشبكة. تحقق من الاتصال.',
+    listenAnalysis: 'استمع إلى التحليل',
+    listenComment: 'استمع إلى التعليق',
+    listenArabic: 'استمع بالعربية',
     tabAnalyze: 'تحليل المنشور',
     tabDua: 'تصحيح الدعاء',
     tabSources: 'المصادر',
@@ -648,6 +709,16 @@ const translations: Record<AppLang, Translations> = {
   tj: {
     appName: 'Тасдиқкунандаи Ҳадис',
     appSubtitle: 'Аутентикатсияи ҳадис · Ислоҳкунандаи дуо · TJ · UZ · RU · EN',
+    speakBtn: 'Гуфтан',
+    stopBtn: 'Қатъ',
+    speakTitle: 'Барои гуфтан пахш кунед',
+    stopTitle: 'Қатъи сабт',
+    micDenied: 'Дастрасӣ ба микрофон рад шуд. Иҷозат диҳед.',
+    micNoSpeech: 'Овоз муайян нашуд. Боз кӯшиш кунед.',
+    micNetwork: 'Хатои шабака. Пайвастро санҷед.',
+    listenAnalysis: 'Гӯш кардани таҳлил',
+    listenComment: 'Гӯш кардани шарҳ',
+    listenArabic: 'Гӯш кардан ба арабӣ',
     tabAnalyze: 'Таҳлили паём',
     tabDua: 'Ислоҳкунандаи дуо',
     tabSources: 'Манбаҳо',
