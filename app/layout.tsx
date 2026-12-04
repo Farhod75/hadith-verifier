@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Hadith Verifier — Detect fabricated hadiths',
     description:
-      'Free AI tool to verify hadiths before sharing on social media. Supports EN · UZ · AR · RU · TJ. No ads. No cost. Sadaqah jariyah.',
+      'Free AI tool to verify hadiths before sharing on social media. Supports EN · UZ · RU · TJ. No ads. No cost. Sadaqah jariyah.',
     url: 'https://hadithverifier.com',
     siteName: 'Hadith Verifier',
     images: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Hadith Verifier — Detect fabricated hadiths',
-    description: 'Free AI tool to verify hadiths before sharing. Supports EN · UZ · AR · RU · TJ.',
+    description: 'Free AI tool to verify hadiths before sharing. Supports EN · UZ · RU · TJ.',
     images: ['https://hadithverifier.com/og-image.png'],
   },
 

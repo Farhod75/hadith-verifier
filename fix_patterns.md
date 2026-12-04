@@ -3823,3 +3823,7 @@ RU, TJ visible; no Arabic).
 **Status:** DONE
 
 ---
+
+**P462 follow-up (2026-12-04):** AR also dropped from the header subtitle in every UI language (lib/i18n.ts appSubtitle) and from the meta/OG description (app/layout.tsx).
+
+---

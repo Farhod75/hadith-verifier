@@ -142,7 +142,7 @@ const translations: Record<AppLang, Translations> = {
   // ─── ENGLISH ──────────────────────────────────────────────
   en: {
     appName: 'Hadith Verifier',
-    appSubtitle: 'Hadith authentication · Dua corrector · EN · UZ · AR · RU · TJ',
+    appSubtitle: 'Hadith authentication · Dua corrector · EN · UZ · RU · TJ',
     tabAnalyze: 'Analyze post',
     tabDua: 'Dua corrector',
     tabSources: 'Sources',
@@ -243,7 +243,7 @@ const translations: Record<AppLang, Translations> = {
   // ─── UZBEK LATIN ──────────────────────────────────────────
   uz_latin: {
     appName: 'Hadis Tekshiruvchi',
-    appSubtitle: 'Hadis autentifikatsiyasi · Duo tuzatuvchi · UZ · RU · AR · EN · TJ',
+    appSubtitle: 'Hadis autentifikatsiyasi · Duo tuzatuvchi · UZ · RU · EN · TJ',
     tabAnalyze: 'Postni tahlil qilish',
     tabDua: 'Duo tuzatuvchi',
     tabSources: 'Manbalar',
@@ -445,7 +445,7 @@ const translations: Record<AppLang, Translations> = {
   // ─── RUSSIAN ──────────────────────────────────────────────
   ru: {
     appName: 'Верификатор Хадисов',
-    appSubtitle: 'Аутентификация хадисов · Корректор дуа · RU · UZ · AR · EN · TJ',
+    appSubtitle: 'Аутентификация хадисов · Корректор дуа · RU · UZ · EN · TJ',
     tabAnalyze: 'Анализ поста',
     tabDua: 'Корректор дуа',
     tabSources: 'Источники',
@@ -546,7 +546,7 @@ const translations: Record<AppLang, Translations> = {
   // ─── ARABIC ───────────────────────────────────────────────
   ar: {
     appName: 'موثِّق الحديث',
-    appSubtitle: 'التحقق من الأحاديث · تصحيح الأدعية · AR · UZ · RU · EN · TJ',
+    appSubtitle: 'التحقق من الأحاديث · تصحيح الأدعية · UZ · RU · EN · TJ',
     tabAnalyze: 'تحليل المنشور',
     tabDua: 'تصحيح الدعاء',
     tabSources: 'المصادر',
@@ -647,7 +647,7 @@ const translations: Record<AppLang, Translations> = {
   // ─── TAJIK ────────────────────────────────────────────────
   tj: {
     appName: 'Тасдиқкунандаи Ҳадис',
-    appSubtitle: 'Аутентикатсияи ҳадис · Ислоҳкунандаи дуо · TJ · UZ · AR · RU · EN',
+    appSubtitle: 'Аутентикатсияи ҳадис · Ислоҳкунандаи дуо · TJ · UZ · RU · EN',
     tabAnalyze: 'Таҳлили паём',
     tabDua: 'Ислоҳкунандаи дуо',
     tabSources: 'Манбаҳо',
