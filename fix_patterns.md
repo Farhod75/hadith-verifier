@@ -3846,3 +3846,21 @@ SpeechInput, tr.* to the TTS labels, and lang={replyLang} on the Analyze tab. Te
 **Status:** DONE
 
 ---
+
+## PATTERN 464: Search tab cut off on phones (and invisible in RU/UZ/TJ)
+
+**Date:** 2026-12-04  **Repo:** hadith-verifier  **Severity:** major (Android app, mobile web)
+
+**What happened.** The tab row was one line with overflow-x-auto. On a 412px phone the 🔍 Search tab was half cut
+off in English and pushed fully off screen in the longer languages; nothing showed that the row scrolls. Operator
+screenshots from the Android app, 2026-12-04.
+
+**Fix.** app/page.tsx tabs: grid grid-cols-2 on phones (2x2 for the four public tabs), the old single row from sm up;
+buttons truncate instead of overflowing. Test: at 412px the Search tab is visible and inside the viewport in EN, RU,
+TJ and UZ Cyrillic.
+
+**Tripwire:** a fifth public tab or a much longer tab label; re-check the 412px test.
+
+**Status:** DONE
+
+---

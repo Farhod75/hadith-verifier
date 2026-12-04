@@ -327,7 +327,8 @@ export default function Home() {
       <main className="max-w-3xl mx-auto px-4 py-6">
 
         {/* TABS */}
-        <div className="flex gap-1 mb-6 border-b border-gray-200 overflow-x-auto">
+        {/* P464: 2x2 grid on phones so every tab (Search included) is visible in every language; a row from sm up */}
+        <div className="grid grid-cols-2 gap-x-1 mb-6 border-b border-gray-200 sm:flex sm:gap-1" data-testid="tabs">
           {([
             { key: 'analyze', label: tr.tabAnalyze },
             { key: 'dua',     label: tr.tabDua },
@@ -336,7 +337,7 @@ export default function Home() {
             { key: 'search',  label: `🔍 ${tr.tabSearch || 'Search'}` },
           ] as { key: Tab; label: string }[]).filter(t => t.key !== 'admin' || showAdmin).map(({ key, label }) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`px-4 py-2 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors ${tab === key ? 'border-emerald-600 text-emerald-700 font-semibold' : 'border-transparent text-gray-600 hover:text-emerald-700'}`}>
+              className={`px-3 sm:px-4 py-2 text-sm whitespace-nowrap truncate text-center sm:text-left border-b-2 -mb-px transition-colors ${tab === key ? 'border-emerald-600 text-emerald-700 font-semibold' : 'border-transparent text-gray-600 hover:text-emerald-700'}`}>
               {label}
             </button>
           ))}

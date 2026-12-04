@@ -295,3 +295,20 @@ test.describe('Speak button follows the UI language (P463)', () => {
     await expect(page.getByRole('button', { name: /Говорить/ }).first()).toBeVisible()
   })
 })
+
+test.describe('Tabs fit a phone screen in every language (P464)', () => {
+  for (const lang of ['English', 'Русский', 'Тоҷикӣ', 'Ўзбек']) {
+    test(`Search tab fully visible at 412px - ${lang}`, async ({ page }) => {
+      await page.setViewportSize({ width: 412, height: 915 })
+      await page.goto('/')
+      if (lang !== 'English') {
+        await page.locator('header button').filter({ hasText: /English/ }).first().click()
+        await page.locator('header').getByRole('button', { name: new RegExp(lang) }).click()
+      }
+      const search = page.getByTestId('tabs').getByRole('button', { name: /🔍/ })
+      await expect(search).toBeVisible()
+      const box = await search.boundingBox()
+      expect(box && box.x >= 0 && box.x + box.width <= 412).toBe(true)
+    })
+  }
+})
