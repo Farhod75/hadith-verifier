@@ -74,6 +74,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   )
 }
 
+const MAX_SCREENSHOTS = 4   // P475: matches MAX_IMAGES in lib/analyze.ts
+
 export default function Home() {
   const [appLang, setAppLang]           = useState<AppLang>('en')
   const [showLangMenu, setShowLangMenu] = useState(false)
@@ -81,8 +83,9 @@ export default function Home() {
   const [replyLang, setReplyLang]       = useState<ReplyLang>('en')
   const [postText, setPostText]         = useState('')
   const [emptyTry, setEmptyTry]         = useState(false)
-  const [image, setImage]               = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState('')
+  const [images, setImages]               = useState<File[]>([])     // P475: 1-4 screenshots of one post
+  const [imagePreviews, setImagePreviews] = useState<string[]>([])
+  const image = images.length > 0
   const [loading, setLoading]           = useState(false)
   const [result, setResult]             = useState<AnalysisResult | null>(null)
   const [duaText, setDuaText]           = useState('')
@@ -129,7 +132,7 @@ export default function Home() {
     const p = new URLSearchParams(window.location.search)
     const shared = sharedText(p.get('title'), p.get('text'), p.get('url'))
     if (!shared) return
-    setTab('analyze'); setImage(null); setImagePreview(''); setPostText(shared)
+    setTab('analyze'); clearImages(); setPostText(shared)
     window.history.replaceState(null, '', window.location.pathname)
   }, [])
 
@@ -206,9 +209,41 @@ export default function Home() {
     reader.onload = e => {
       const src = e.target?.result as string
       if (isDua) { setDuaImage(file); setDuaImagePreview(src) }
-      else { setImage(file); setImagePreview(src); setPostText('') }
     }
     reader.readAsDataURL(file)
+  }
+
+  function clearImages() { setImages([]); setImagePreviews([]) }
+
+  // P475: phone screenshots are 1-4 MB each and Vercel refuses a request body over 4.5 MB,
+  // so each screenshot is scaled to <= 1600 px and re-encoded as JPEG before it is added.
+  async function shrinkImage(file: File): Promise<{ file: File; src: string }> {
+    const src = await new Promise<string>((ok, bad) => {
+      const r = new FileReader(); r.onload = e => ok(e.target?.result as string); r.onerror = bad; r.readAsDataURL(file)
+    })
+    try {
+      const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src })
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+      const blob = await new Promise<Blob | null>(ok => c.toBlob(ok, 'image/jpeg', 0.85))
+      if (!blob || blob.size >= file.size) return { file, src }
+      return { file: new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }), src: c.toDataURL('image/jpeg', 0.85) }
+    } catch { return { file, src } }
+  }
+
+  async function addImages(list: FileList | File[]) {
+    const picked = Array.from(list).filter(f => f.type.startsWith('image/') && f.size <= 20 * 1024 * 1024)
+    const room = MAX_SCREENSHOTS - images.length
+    if (room <= 0 || !picked.length) return
+    const done = await Promise.all(picked.slice(0, room).map(shrinkImage))
+    setImages(p => [...p, ...done.map(d => d.file)].slice(0, MAX_SCREENSHOTS))
+    setImagePreviews(p => [...p, ...done.map(d => d.src)].slice(0, MAX_SCREENSHOTS))
+  }
+
+  function removeImageAt(i: number) {
+    setImages(p => p.filter((_, j) => j !== i)); setImagePreviews(p => p.filter((_, j) => j !== i))
   }
 
   async function analyze() {
@@ -219,7 +254,7 @@ export default function Home() {
       let res
       if (image) {
         const fd = new FormData()
-        fd.append('image', image); fd.append('lang', replyLang)
+        images.forEach(f => fd.append('image', f)); fd.append('lang', replyLang)
         if (postText.trim()) fd.append('postText', postText)
         res = await fetch('/api/analyze', { method: 'POST', body: fd })
       } else {
@@ -349,16 +384,16 @@ export default function Home() {
             <p className="text-sm text-gray-700" dir="auto">{tr.intro}</p>
             <div className="bg-white rounded-xl border border-emerald-200 shadow-sm p-4">
               <div className="flex gap-2 mb-3">
-                <button onClick={() => { setImage(null); setImagePreview('') }}
-                  className={`text-xs px-3 py-1.5 rounded-lg border ${!imagePreview ? 'bg-emerald-600 border-emerald-600 text-white font-medium' : 'border-gray-300 text-gray-600'}`}>
+                <button onClick={clearImages}
+                  className={`text-xs px-3 py-1.5 rounded-lg border ${!image ? 'bg-emerald-600 border-emerald-600 text-white font-medium' : 'border-gray-300 text-gray-600'}`}>
                   {tr.pasteText}
                 </button>
                 <button onClick={() => fileInputRef.current?.click()}
-                  className={`text-xs px-3 py-1.5 rounded-lg border ${imagePreview ? 'bg-emerald-600 border-emerald-600 text-white font-medium' : 'border-gray-300 text-gray-600'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-lg border ${image ? 'bg-emerald-600 border-emerald-600 text-white font-medium' : 'border-gray-300 text-gray-600'}`}>
                   {tr.uploadScreenshot}
                 </button>
               </div>
-              {!imagePreview ? (
+              {!image ? (
                 <>
                   <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">{tr.pastePostContent}</div>
                   <textarea value={postText} onChange={e => { setPostText(e.target.value); setEmptyTry(false) }}
@@ -398,16 +433,32 @@ export default function Home() {
                   </div>
                 </>
               ) : (
-                <div className="relative">
-                  <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Screenshot — Claude Vision</div>
-                  <img src={imagePreview} alt="Screenshot" className="w-full max-h-64 object-contain rounded-lg border border-gray-200 bg-gray-50" />
-                  <button onClick={() => { setImage(null); setImagePreview('') }}
-                    className="absolute top-6 right-2 bg-red-100 text-red-700 text-xs px-2 py-1 rounded">{tr.removeImage}</button>
+                <div>
+                  <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Screenshot — Claude Vision</div>
+                  <p className="text-xs text-gray-500 mb-2" dir="auto">{tr.screenshotsHint}</p>
+                  <div data-testid="screenshot-grid" className="grid grid-cols-2 gap-2">
+                    {imagePreviews.map((src, i) => (
+                      <div key={i} className="relative">
+                        <img src={src} alt={`Screenshot ${i + 1}`} className="w-full h-40 object-contain rounded-lg border border-gray-200 bg-gray-50" />
+                        <span className="absolute top-1 left-1 bg-emerald-600 text-white text-xs px-1.5 rounded">{i + 1}</span>
+                        <button onClick={() => removeImageAt(i)}
+                          className="absolute top-1 right-1 bg-red-100 text-red-700 text-xs px-2 py-1 rounded">{tr.removeImage}</button>
+                      </div>
+                    ))}
+                    {images.length < MAX_SCREENSHOTS && (
+                      <button data-testid="add-screenshot" onClick={() => fileInputRef.current?.click()}
+                        className="h-40 border-2 border-dashed rounded-lg text-sm text-gray-500 border-gray-300 hover:border-emerald-400">{tr.addScreenshot}</button>
+                    )}
+                  </div>
+                  <textarea value={postText} onChange={e => setPostText(e.target.value)}
+                    placeholder={tr.extraTextPlaceholder}
+                    className="w-full min-h-16 mt-2 text-sm border-2 rounded-lg p-2 resize-y focus:outline-none focus:border-emerald-600 border-emerald-200 placeholder:text-gray-500"
+                    dir="auto" />
                 </div>
               )}
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden"
+              <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden"
                 aria-label="Upload screenshot for analysis" aria-hidden="true"
-                onChange={e => { if (e.target.files?.[0]) handleImageSelect(e.target.files[0]) }} />
+                onChange={e => { if (e.target.files?.length) addImages(e.target.files); e.target.value = '' }} />
               <div className="flex gap-2 mt-3 items-center flex-wrap">
                 <button data-testid="analyze-button" onClick={analyze} disabled={loading}
                   className="bg-emerald-600 text-white text-sm px-6 py-2.5 rounded-lg font-semibold shadow-sm hover:bg-emerald-700 disabled:opacity-60 flex items-center gap-2">
@@ -415,7 +466,7 @@ export default function Home() {
                     ? <><span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />{image ? tr.readingImage : tr.analyzing}</>
                     : image ? tr.analyzeScreenshot : tr.analyzePost}
                 </button>
-                <button onClick={() => { setPostText(''); setResult(null); setImage(null); setImagePreview('') }}
+                <button onClick={() => { setPostText(''); setResult(null); clearImages() }}
                   className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">{tr.clear}</button>
                 <div className="ml-auto flex gap-1 items-center">
                   <span className="text-xs text-gray-400 mr-1">{tr.replyIn}</span>

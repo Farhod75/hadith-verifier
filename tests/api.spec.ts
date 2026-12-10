@@ -69,6 +69,30 @@ test.describe('POST /api/analyze — Request validation', () => {
     expect(body.error).toBeUndefined()
     expect(['fabricated', 'weak', 'authentic', 'unclear', 'no_hadith']).toContain(body.verdict)
   })
+
+  // P475: a long post split over several screenshots is sent as repeated 'image' fields
+  const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+  function screenshots(n: number) {
+    const fd = new FormData()
+    for (let i = 0; i < n; i++) fd.append('image', new Blob([Buffer.from(PIXEL, 'base64')], { type: 'image/png' }), `s${i}.png`)
+    fd.append('lang', 'en')
+    return fd
+  }
+
+  test('two screenshots of one post are accepted (P475)', async () => {
+    test.setTimeout(90000)
+    const res = await fetch(`${BASE_URL}/api/analyze`, { method: 'POST', body: screenshots(2) })
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.error).toBeUndefined()
+    expect(['fabricated', 'weak', 'authentic', 'unclear', 'no_hadith']).toContain(body.verdict)
+  })
+
+  test('more than four screenshots return 400 (P475)', async () => {
+    const res = await fetch(`${BASE_URL}/api/analyze`, { method: 'POST', body: screenshots(5) })
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toMatch(/4 screenshots/)
+  })
 })
 
 // ─────────────────────────────────────────────────────────────

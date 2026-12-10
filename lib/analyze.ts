@@ -109,18 +109,25 @@ function getLangInstruction(lang: string): string {
 }
 
 // ─── The analysis ─────────────────────────────────────────────────────────────
-export type AnalyzeInput = { postText: string; lang: string; imageBase64?: string; imageMediaType?: string }
+export type AnalyzeImage = { data: string; mediaType: string }
+// P475: several screenshots of ONE post (a long post split over 2-4 screens) go in one request.
+export const MAX_IMAGES = 4
+export type AnalyzeInput = { postText: string; lang: string; imageBase64?: string; imageMediaType?: string; images?: AnalyzeImage[] }
 export type AnalyzeOutcome = { ok: true; result: any } | { ok: false; status: number; error: string }
 
 export async function analyzePost(input: AnalyzeInput): Promise<AnalyzeOutcome> {
     const postText = input.postText || ''
     const lang = input.lang || 'en'
-    const imageBase64 = input.imageBase64 || ''
-    const imageMediaType = input.imageMediaType || 'image/jpeg'
+    const images: AnalyzeImage[] = (input.images && input.images.length
+      ? input.images
+      : input.imageBase64 ? [{ data: input.imageBase64, mediaType: input.imageMediaType || 'image/jpeg' }] : []
+    ).slice(0, MAX_IMAGES)
 
     // ── Build prompt ──────────────────────────────────────────────────────────
     const langInstruction = getLangInstruction(lang)
-    const inputDescription = imageBase64
+    const inputDescription = images.length > 1
+      ? `[Analyze the ${images.length} uploaded screenshots. They are consecutive parts of ONE post, in order - read them together as one continuous text]${postText ? ` Additional context: ${postText}` : ''}`
+      : images.length
       ? `[Analyze the uploaded screenshot image]${postText ? ` Additional context: ${postText}` : ''}`
       : `"""${postText}"""`
 
@@ -161,12 +168,10 @@ RULES:
 5. All text fields in language: ${lang}`
 
     // ── Build message content ─────────────────────────────────────────────────
-    const messageContent: any[] = imageBase64
-      ? [
-          { type: 'image', source: { type: 'base64', media_type: imageMediaType, data: imageBase64 } },
-          { type: 'text', text: userPrompt }
-        ]
-      : [{ type: 'text', text: userPrompt }]
+    const messageContent: any[] = [
+      ...images.map(im => ({ type: 'image', source: { type: 'base64', media_type: im.mediaType, data: im.data } })),
+      { type: 'text', text: userPrompt }
+    ]
 
     // ── Call Claude (mockable for tests: MOCK_CLAUDE=1) ────────────────────────
     const response = process.env.MOCK_CLAUDE === '1'

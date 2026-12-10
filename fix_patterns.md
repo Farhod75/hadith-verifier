@@ -3864,3 +3864,22 @@ TJ and UZ Cyrillic.
 **Status:** DONE
 
 ---
+
+## PATTERN 475: Analyze took one screenshot; a long post over several screens could not be checked as one
+
+**Date:** 2026-12-10  **Repo:** hadith-verifier  **Severity:** feature gap (web + Android app)
+
+**What happened.** The operator asked whether two or more screenshots can be analyzed together. The file input had
+no `multiple`, a second pick replaced the first, /api/analyze read one 'image' field, and picking a screenshot
+cleared the post text.
+
+**Fix.** app/page.tsx: up to 4 screenshots as numbered tiles (add / remove each), an optional text box under them,
+each screenshot scaled to <= 1600 px JPEG in the browser first (Vercel refuses request bodies over 4.5 MB).
+app/api/analyze/route.ts reads every 'image' field (400 over 4); lib/analyze.ts takes `images[]` (the single
+`imageBase64` input still works for the Telegram bot) and tells the model the screenshots are consecutive parts of
+ONE post. i18n: addScreenshot, screenshotsHint, extraTextPlaceholder in all six UI languages.
+Tests: api.spec (2 images -> 200, 5 -> 400), hadith-verifier.spec (2 tiles; a 5th is not added).
+
+**Tripwire:** the Telegram bot still analyzes one photo per message (an album arrives as separate messages).
+
+**Status:** DONE

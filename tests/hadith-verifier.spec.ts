@@ -312,3 +312,26 @@ test.describe('Tabs fit a phone screen in every language (P464)', () => {
     })
   }
 })
+
+// P475: several screenshots of one post, shown as numbered tiles, up to four
+test.describe('UI - several screenshots (P475)', () => {
+  const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+  const file = (n: number) => ({ name: `s${n}.png`, mimeType: 'image/png', buffer: PIXEL })
+
+  test('two screenshots show two tiles and keep the add button', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('input[type=file][multiple]').first().setInputFiles([file(1), file(2)])
+    await expect(page.getByTestId('screenshot-grid').locator('img')).toHaveCount(2)
+    await expect(page.getByTestId('add-screenshot')).toBeVisible()
+  })
+
+  test('a fifth screenshot is not added', async ({ page }) => {
+    await page.goto('/')
+    const input = page.locator('input[type=file][multiple]').first()
+    await input.setInputFiles([file(1), file(2), file(3)])
+    await expect(page.getByTestId('screenshot-grid').locator('img')).toHaveCount(3)
+    await input.setInputFiles([file(4), file(5)])
+    await expect(page.getByTestId('screenshot-grid').locator('img')).toHaveCount(4)
+    await expect(page.getByTestId('add-screenshot')).toHaveCount(0)
+  })
+})

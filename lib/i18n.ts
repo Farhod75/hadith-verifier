@@ -128,6 +128,9 @@ export type Translations = {
 
   // Remove image
   removeImage: string
+  addScreenshot: string   // P475
+  screenshotsHint: string
+  extraTextPlaceholder: string
 
   // Search tab
   searchTitle: string
@@ -244,6 +247,9 @@ const translations: Record<AppLang, Translations> = {
     dismissBtn: 'Dismiss',
     reportInstruction: 'Open Facebook → find post → 3 dots → Report → False information',
     removeImage: 'Remove',
+    addScreenshot: '+ Add',
+    screenshotsHint: 'Up to 4 screenshots of one post - read together',
+    extraTextPlaceholder: 'Text from the post (optional)',
     searchTitle: 'Search Authenticated Hadith Library',
     searchPlaceholder: 'Search by keyword, narrator, or collection...',
     searchBtn: 'Search',
@@ -355,6 +361,9 @@ const translations: Record<AppLang, Translations> = {
     dismissBtn: "O'tkazib yuborish",
     reportInstruction: "Facebookni oching → postni toping → 3 nuqta → Shikoyat → Yolg'on ma'lumot",
     removeImage: "O'chirish",
+    addScreenshot: "+ Qo'shish",
+    screenshotsHint: "Bitta postning 4 tagacha skrinshoti - birga o'qiladi",
+    extraTextPlaceholder: 'Post matni (ixtiyoriy)',
     searchTitle: 'Tasdiqlangan Hadislar Kutubxonasini Qidirish',
     searchPlaceholder: 'Kalit so\'z, rowi yoki to\'plam bo\'yicha qidiring...',
     searchBtn: 'Qidirish',
@@ -466,6 +475,9 @@ const translations: Record<AppLang, Translations> = {
     dismissBtn: 'Ўтказиб юбориш',
     reportInstruction: 'Facebookни очинг → постни топинг → 3 нуқта → Шикоят → Ёлғон маълумот',
     removeImage: 'Ўчириш',
+    addScreenshot: '+ Қўшиш',
+    screenshotsHint: 'Битта постнинг 4 тагача скриншоти - бирга ўқилади',
+    extraTextPlaceholder: 'Пост матни (ихтиёрий)',
     searchTitle: 'Тасдиқланган Ҳадислар Кутубхонасини Қидириш',
     searchPlaceholder: 'Калит сўз, ровий ёки тўплам бўйича қидиринг...',
     searchBtn: 'Қидириш',
@@ -577,6 +589,9 @@ const translations: Record<AppLang, Translations> = {
     dismissBtn: 'Отклонить',
     reportInstruction: 'Откройте Facebook → найдите пост → три точки → Пожаловаться → Ложная информация',
     removeImage: 'Удалить',
+    addScreenshot: '+ Добавить',
+    screenshotsHint: 'До 4 скриншотов одного поста - читаются вместе',
+    extraTextPlaceholder: 'Текст поста (необязательно)',
     searchTitle: 'Поиск в библиотеке достоверных хадисов',
     searchPlaceholder: 'Поиск по ключевому слову, рассказчику или сборнику...',
     searchBtn: 'Поиск',
@@ -688,6 +703,9 @@ const translations: Record<AppLang, Translations> = {
     dismissBtn: 'تجاهل',
     reportInstruction: 'افتح فيسبوك ← ابحث عن المنشور ← ثلاث نقاط ← إبلاغ ← معلومات كاذبة',
     removeImage: 'إزالة',
+    addScreenshot: '+ إضافة',
+    screenshotsHint: 'حتى 4 لقطات شاشة لمنشور واحد - تُقرأ معاً',
+    extraTextPlaceholder: 'نص المنشور (اختياري)',
     searchTitle: 'البحث في مكتبة الأحاديث الموثَّقة',
     searchPlaceholder: 'ابحث بالكلمة المفتاحية أو الراوي أو المجموعة...',
     searchBtn: 'بحث',
@@ -799,6 +817,9 @@ const translations: Record<AppLang, Translations> = {
     dismissBtn: 'Рад кардан',
     reportInstruction: 'Facebook-ро кушоед → паёмро ёбед → се нуқта → Шикоят → Маълумоти дурӯғ',
     removeImage: 'Хориҷ кардан',
+    addScreenshot: '+ Илова',
+    screenshotsHint: 'То 4 скриншоти як пост - якҷоя хонда мешаванд',
+    extraTextPlaceholder: 'Матни пост (ихтиёрӣ)',
     searchTitle: 'Ҷустуҷӯ дар китобхонаи ҳадисҳои тасдиқшуда',
     searchPlaceholder: 'Аз рӯи калимаи калидӣ, ровӣ ё маҷмӯа ҷустуҷӯ кунед...',
     searchBtn: 'Ҷустуҷӯ',

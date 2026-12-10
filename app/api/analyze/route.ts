@@ -1,6 +1,6 @@
 // app/api/analyze/route.ts
 // Handles both:
-//   - FormData: image upload (image file + optional postText + lang)
+//   - FormData: image upload (1-4 'image' files of one post + optional postText + lang, P475)
 //   - JSON: text-only analysis (postText + lang)
 // P390: seerah_context is no longer generated - always ''. It asked the model for a
 //   "story from the Prophet's life (from Ar-Raheeq Al-Makhtum)", a book it was never
@@ -10,7 +10,7 @@
 // P092: Claude call mockable via MOCK_CLAUDE=1 (see playwright.config.ts + .githooks/pre-push)
 
 import { NextRequest, NextResponse } from 'next/server'
-import { analyzePost } from '@/lib/analyze'   // P398: shared with the Telegram webhook
+import { analyzePost, MAX_IMAGES, type AnalyzeImage } from '@/lib/analyze'   // P398: shared with the Telegram webhook
 import { createRateLimiter, isBotRequest, BOT_CALLER } from '@/lib/analyze-limit'
 
 // ─── Rate limiting (in-memory) - lib/analyze-limit.ts (P396) ─────────────────────
@@ -25,19 +25,19 @@ export async function POST(req: NextRequest) {
     // ── Parse request — FormData (image upload) OR JSON (text) ───────────────
     let postText      = ''
     let lang          = 'en'
-    let imageBase64   = ''
-    let imageMediaType = 'image/jpeg'
+    const images: AnalyzeImage[] = []   // P475: 1-4 screenshots of one post
 
     if (contentType.includes('multipart/form-data')) {
       // Image upload path — frontend sends FormData
       const formData = await req.formData()
       postText       = (formData.get('postText') as string) || ''
       lang           = (formData.get('lang')     as string) || 'en'
-      const imageFile = formData.get('image') as File | null
-      if (imageFile) {
-        const bytes    = await imageFile.arrayBuffer()
-        imageBase64    = Buffer.from(bytes).toString('base64')
-        imageMediaType = imageFile.type || 'image/jpeg'
+      const files = formData.getAll('image').filter((f): f is File => typeof f !== 'string')
+      if (files.length > MAX_IMAGES) {
+        return NextResponse.json({ error: `Up to ${MAX_IMAGES} screenshots per post` }, { status: 400 })
+      }
+      for (const f of files) {
+        images.push({ data: Buffer.from(await f.arrayBuffer()).toString('base64'), mediaType: f.type || 'image/jpeg' })
       }
     } else {
       // Text-only path — frontend sends JSON
@@ -46,13 +46,12 @@ export async function POST(req: NextRequest) {
       lang       = body.lang     || 'en'
       // Also accept pre-encoded base64 image from JSON (future use)
       if (body.imageBase64) {
-        imageBase64    = body.imageBase64
-        imageMediaType = body.imageMediaType || 'image/jpeg'
+        images.push({ data: body.imageBase64, mediaType: body.imageMediaType || 'image/jpeg' })
       }
     }
 
     // ── Validate ──────────────────────────────────────────────────────────────
-    if (!postText?.trim() && !imageBase64) {
+    if (!postText?.trim() && !images.length) {
       return NextResponse.json({ error: 'Post text or image required' }, { status: 400 })
     }
 
@@ -65,7 +64,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ── The analysis - lib/analyze.ts (P398) ───────────────────────────────────
-    const outcome = await analyzePost({ postText, lang, imageBase64, imageMediaType })
+    const outcome = await analyzePost({ postText, lang, images })
     if (!outcome.ok) return NextResponse.json({ error: outcome.error }, { status: outcome.status })
     return NextResponse.json(outcome.result)
 
