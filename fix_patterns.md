@@ -3883,3 +3883,16 @@ Tests: api.spec (2 images -> 200, 5 -> 400), hadith-verifier.spec (2 tiles; a 5t
 **Tripwire:** the Telegram bot still analyzes one photo per message (an album arrives as separate messages).
 
 **Status:** DONE
+
+## PATTERN 476: Language-menu test failed - 'English' matched both the toggle and the menu item
+
+**Date:** 2026-12-10  **Repo:** hadith-verifier  **Severity:** minor (test only; the menu itself was fine)
+
+**What happened.** tests/accessibility.spec.ts 'offers EN, UZ Latin, UZ Cyrillic, RU, TJ and no Arabic (P462)' failed
+with a strict-mode violation: inside <header>, getByRole('button', {name: /English/}) found the toggle ('GB English ▾')
+and the open menu's 'English' item. Found while running the suite for P475; it failed without P475 too.
+
+**Fix.** app/page.tsx: the toggle gets aria-haspopup / aria-expanded (screen readers now hear that it opens a menu),
+the dropdown gets data-testid="lang-menu"; the test clicks the toggle by aria-haspopup and checks items inside the menu.
+
+**Status:** DONE

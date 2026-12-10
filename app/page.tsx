@@ -325,13 +325,14 @@ export default function Home() {
           </div>
           <div className="relative flex-shrink-0">
             <button onClick={() => setShowLangMenu(!showLangMenu)}
+              aria-haspopup="true" aria-expanded={showLangMenu}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm hover:bg-gray-50">
               <span className="text-xs font-bold text-gray-600">{currentLang.flag}</span>
               <span className="text-gray-700">{currentLang.label}</span>
               <span className="text-gray-400 text-xs">▾</span>
             </button>
             {showLangMenu && (
-              <div className="absolute right-0 top-10 bg-white border border-gray-200 rounded-xl shadow-lg z-50 min-w-44 overflow-hidden">
+              <div data-testid="lang-menu" className="absolute right-0 top-10 bg-white border border-gray-200 rounded-xl shadow-lg z-50 min-w-44 overflow-hidden">
                 {APP_LANGUAGES.map(lang => (
                   <button key={lang.code} onClick={() => { setAppLang(lang.code); setShowLangMenu(false) }}
                     className={`w-full flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-gray-50 text-left ${appLang === lang.code ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-gray-700'}`}>

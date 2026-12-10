@@ -132,8 +132,9 @@ test.describe('Language menu', () => {
 
   test('offers EN, UZ Latin, UZ Cyrillic, RU, TJ and no Arabic (P462)', async ({ page }) => {
     await page.goto('/')
-    await page.locator('header button').filter({ hasText: /English/ }).click()
-    const menu = page.locator('header')
+    // P476: with the menu open 'English' is both the toggle and a menu item - scope to the menu
+    await page.locator('header button[aria-haspopup]').click()
+    const menu = page.getByTestId('lang-menu')
     for (const label of ['English', "O'zbek", 'Ўзбек', 'Русский', 'Тоҷикӣ']) {
       await expect(menu.getByRole('button', { name: new RegExp(label) })).toBeVisible()
     }
