@@ -3915,4 +3915,4 @@ Tests: tests/telegram-bot.spec.ts 'album (P479)' - 4 tests.
 
 **Tripwire:** an album part that arrives more than 2.5 s after the first is answered on its own.
 
-**Status:** DONE in code; the migration is run once in the Supabase SQL editor.
+**Status:** DONE. Migration run 2026-12-11 in the SQL editor; checked through the API: service key reads and writes, anon key reads nothing and its insert is refused by RLS (401).
