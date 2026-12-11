@@ -381,3 +381,32 @@ test.describe('album (P479)', () => {
   })
 })
 
+// ---- P480: a screenshot without a caption is answered in the language written on it ----
+test.describe('reply language from the screenshot (P480)', () => {
+  test('no caption: the model is asked to answer in the post language, and the reply follows it', async () => {
+    const { deps, analyzed, calls } = fakeDeps({
+      analyze: async (input) => { analyzed.push(input); return { ok: true, result: { ...RESULT, reply_lang: 'ru' } } },
+    })
+    // Telegram app in English, screenshot of a Russian post
+    await handleMessage(msg({ photo: [{ file_id: 'p' }], from: { id: 1, language_code: 'en' } }), deps)
+    expect(analyzed[0].autoLang).toBe(true)
+    expect(analyzed[0].lang).toBe('en')                       // fallback only
+    const edit = calls.find(c => c.method === 'editMessageText')!
+    expect(edit.body.text).toContain('Выдуман')               // Russian verdict label
+  })
+
+  test('a caption in a known language decides as before; no autoLang', async () => {
+    const { deps, analyzed } = fakeDeps()
+    await handleMessage(msg({ photo: [{ file_id: 'p' }], caption: 'Паёмбар (с) фармуданд: ҳар кӣ пеш аз хоб сураи Ихлосро се бор бихонад' }), deps)
+    expect(analyzed[0].autoLang).toBeUndefined()
+    expect(analyzed[0].lang).toBe('tj')
+  })
+
+  test('an unexpected reply_lang keeps the app language', async () => {
+    const { deps, calls } = fakeDeps({ analyze: async () => ({ ok: true, result: { ...RESULT, reply_lang: 'de' } }) })
+    await handleMessage(msg({ photo: [{ file_id: 'p' }], from: { id: 1, language_code: 'tg' } }), deps)
+    const edit = calls.find(c => c.method === 'editMessageText')!
+    expect(edit.body.text).toContain('Сохта')                 // Tajik, the app language
+  })
+})
+

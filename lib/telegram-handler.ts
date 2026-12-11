@@ -8,7 +8,7 @@ import type { AnalyzeInput, AnalyzeOutcome } from '@/lib/analyze'
 import type { AlbumPart, AlbumResult } from '@/lib/telegram-album'
 import { rateLimitMessage } from '@/lib/analyze-limit'
 import {
-  type BotLang, MIN_TEXT, classifyInput, detectPostLang, formatBlocks, langFromTelegram, pack, scribeLang,
+  type BotLang, LANGS, MIN_TEXT, classifyInput, detectPostLang, formatBlocks, langFromTelegram, pack, scribeLang,
   ui, videoPostText, welcomeMulti, welcomeText,
 } from '@/lib/telegram-bot'
 
@@ -169,11 +169,15 @@ export async function handleMessage(msg: TgMessage, deps: Deps): Promise<void> {
       postText = videoPostText(text, transcript)
       extra.transcript = transcript
     }
+    // P480: a screenshot without a caption is answered in the language written on it, not the app's
+    const autoLang = images.length > 0 && !detectPostLang(text)
     const outcome = await deps.analyze({
       postText, lang, imageBase64: images[0]?.base64, imageMediaType: images[0]?.mediaType,
       images: images.length ? images.map(i => ({ data: i.base64, mediaType: i.mediaType })) : undefined,
+      ...(autoLang ? { autoLang: true } : {}),
     })
     if (!outcome.ok) { await replace({ text: ui('failed', lang) }); return }
+    if (autoLang && (LANGS as readonly string[]).includes(outcome.result?.reply_lang)) lang = outcome.result.reply_lang as BotLang
     const messages = pack(formatBlocks(outcome.result, lang, extra))
     const first = await replace({ text: messages[0], ...html })
     if (first && first.ok === false) {

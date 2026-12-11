@@ -3916,3 +3916,20 @@ Tests: tests/telegram-bot.spec.ts 'album (P479)' - 4 tests.
 **Tripwire:** an album part that arrives more than 2.5 s after the first is answered on its own.
 
 **Status:** DONE. Migration run 2026-12-11 in the SQL editor; checked through the API: service key reads and writes, anon key reads nothing and its insert is refused by RLS (401).
+## PATTERN 480: A screenshot of a Russian post got its answer in English (the Telegram app language)
+
+**Date:** 2026-12-11  **Repo:** hadith-verifier  **Severity:** minor (bot UX)
+
+**What happened.** Testing P479 with an album of two screenshots of a Russian post: the bot answered in English. With
+no caption there was no text for detectPostLang, so the language fell back to the Telegram app language (English
+on the operator's phone).
+
+**Fix.** lib/analyze.ts: AnalyzeInput.autoLang - the model writes in the language of the post itself (ru, uz, uz_latin,
+tj, en) and returns reply_lang; `lang` is only the fallback (Arabic-only or another language); an unexpected
+reply_lang is replaced by the fallback; the queue row records the language used. lib/telegram-handler.ts sets autoLang
+for images when the caption decides nothing, and formats the reply in reply_lang. The site keeps its explicit reply
+language buttons (no autoLang). Tests: tests/telegram-bot.spec.ts 'reply language from the screenshot (P480)' - 3.
+
+**Tripwire:** none - a wrong reply_lang falls back to the app language, never to an unknown one.
+
+**Status:** DONE

@@ -112,7 +112,10 @@ function getLangInstruction(lang: string): string {
 export type AnalyzeImage = { data: string; mediaType: string }
 // P475: several screenshots of ONE post (a long post split over 2-4 screens) go in one request.
 export const MAX_IMAGES = 4
-export type AnalyzeInput = { postText: string; lang: string; imageBase64?: string; imageMediaType?: string; images?: AnalyzeImage[] }
+// P480: autoLang - answer in the language the post is written in (read from the screenshot); `lang` is the
+// fallback when the post is only Arabic or in a language we do not answer in. The result carries reply_lang.
+export const AUTO_LANGS = ['en', 'ru', 'uz', 'uz_latin', 'tj'] as const
+export type AnalyzeInput = { postText: string; lang: string; imageBase64?: string; imageMediaType?: string; images?: AnalyzeImage[]; autoLang?: boolean }
 export type AnalyzeOutcome = { ok: true; result: any } | { ok: false; status: number; error: string }
 
 export async function analyzePost(input: AnalyzeInput): Promise<AnalyzeOutcome> {
@@ -124,7 +127,9 @@ export async function analyzePost(input: AnalyzeInput): Promise<AnalyzeOutcome> 
     ).slice(0, MAX_IMAGES)
 
     // ── Build prompt ──────────────────────────────────────────────────────────
-    const langInstruction = getLangInstruction(lang)
+    const langInstruction = input.autoLang
+      ? `Write ALL text fields in the language the POST ITSELF is written in: Russian -> Russian; Uzbek in Cyrillic -> Uzbek Cyrillic (code uz); Uzbek in Latin letters -> Uzbek Latin (code uz_latin); Tajik -> Tajik Cyrillic (code tj); English -> English. If the post is only Arabic or in any other language, use this instead: ${getLangInstruction(lang)} Also return "reply_lang": the code of the language you wrote in (en, ru, uz, uz_latin or tj).`
+      : getLangInstruction(lang)
     const inputDescription = images.length > 1
       ? `[Analyze the ${images.length} uploaded screenshots. They are consecutive parts of ONE post, in order - read them together as one continuous text]${postText ? ` Additional context: ${postText}` : ''}`
       : images.length
@@ -165,7 +170,7 @@ RULES:
 3. Tier 2: islamqa.info, islamweb.net, yaqeeninstitute.org, hadithanswers.com (hadith specialists answering on specific narrations, e.g. https://hadithanswers.com/<slug>/)
 4. seerah_context is always the empty string. Do not write any story, scene or
    historical narrative anywhere in the response that the cited sources do not record.
-5. All text fields in language: ${lang}`
+5. All text fields in language: ${input.autoLang ? 'the language of the post (see the instruction at the top)' : lang}${input.autoLang ? '\n6. Add a top-level field "reply_lang" with that language code.' : ''}`
 
     // ── Build message content ─────────────────────────────────────────────────
     const messageContent: any[] = [
@@ -175,7 +180,7 @@ RULES:
 
     // ── Call Claude (mockable for tests: MOCK_CLAUDE=1) ────────────────────────
     const response = process.env.MOCK_CLAUDE === '1'
-            ? { content: [{ type: 'text', text: JSON.stringify(mockAnalysis(lang)) }] }
+            ? { content: [{ type: 'text', text: JSON.stringify({ ...mockAnalysis(lang), ...(input.autoLang ? { reply_lang: lang } : {}) }) }] }
       : await anthropic.messages.create({
           model:      CLAUDE_MODEL,
           max_tokens: 8000,
@@ -200,6 +205,9 @@ RULES:
     // P390: never an unsourced story, whatever the model returned
     result.seerah_context = ''
 
+    // P480: the language actually written in; anything unexpected falls back to the requested one
+    if (input.autoLang) result.reply_lang = (AUTO_LANGS as readonly string[]).includes(result.reply_lang) ? result.reply_lang : lang
+
     // ── Save fabricated/weak to queue ─────────────────────────────────────────
     if (['fabricated', 'weak'].includes(result.verdict) && process.env.MOCK_CLAUDE !== '1') {
       try {
@@ -209,7 +217,7 @@ RULES:
         )
         // P381: build the row in lib/queue-row.ts and read the error supabase-js returns -
         // it does not throw, so the catch below never saw six months of refused inserts.
-        const { error: insertErr } = await sb.from('flagged_posts').insert(queueRow(postText, result, lang))
+        const { error: insertErr } = await sb.from('flagged_posts').insert(queueRow(postText, result, result.reply_lang || lang))
         if (insertErr) console.error('Queue save error (non-fatal):', insertErr.message)
       } catch (dbErr) {
         console.error('Queue save error (non-fatal):', dbErr)
