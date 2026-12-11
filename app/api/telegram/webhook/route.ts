@@ -17,6 +17,7 @@ import {
   type Media, type TgMessage,
 } from '@/lib/telegram-handler'
 import { bumpCounter } from '@/lib/shared-limit'
+import { collectAlbumPart } from '@/lib/telegram-album'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -108,6 +109,7 @@ export async function POST(req: NextRequest) {
   after(() => handleMessage(msg, {
     send, analyze: analyzePost, downloadImage, userAllowed, dailyAllowed,
     downloadMedia, transcribe, videoUserAllowed, videoDailyAllowed,
+    collectAlbum: part => collectAlbumPart(part),   // P479
   })
     .catch(e => console.error('telegram bot:', e?.message)))
   return NextResponse.json({ ok: true })

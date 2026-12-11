@@ -9,6 +9,7 @@ import {
   createDailyCounter, createUserDailyLimiter, createUserLimiter, handleMessage, type Deps, type TgMessage,
 } from '../lib/telegram-handler'
 import { bumpCounter, secondsToWindowEnd } from '../lib/shared-limit'
+import { collectAlbumPart } from '../lib/telegram-album'
 
 const RESULT = {
   verdict: 'fabricated', confidence: 'high',
@@ -327,3 +328,56 @@ test.describe('shared counter (P411)', () => {
     expect(downloads).toHaveLength(0)
   })
 })
+
+// ---- P479: an album (several photos sent together) is checked once, as one post ----------
+test.describe('album (P479)', () => {
+  const part = (messageId: number, caption = '') => msg({ message_id: messageId, media_group_id: 'g1', photo: [{ file_id: `f${messageId}` }], caption })
+
+  test('the first part checks every photo of the album together; the others stay quiet', async () => {
+    const parts = [{ id: 11, f: 'f11', c: 'Пророк сказал: кто прочитает эту суру' }, { id: 12, f: 'f12', c: '' }, { id: 13, f: 'f13', c: '' }]
+    const album = async (p: { messageId: number }) => ({
+      lead: p.messageId === 11, fileIds: parts.map(x => x.f), caption: parts[0].c, total: 3,
+    })
+    const lead = fakeDeps({ collectAlbum: album })
+    await handleMessage(part(11, parts[0].c), lead.deps)
+    expect(lead.analyzed).toHaveLength(1)
+    expect(lead.analyzed[0].images).toHaveLength(3)
+    expect(lead.analyzed[0].postText).toBe(parts[0].c)
+    const other = fakeDeps({ collectAlbum: album })
+    await handleMessage(part(12), other.deps)
+    expect(other.analyzed).toHaveLength(0)
+    expect(other.calls).toHaveLength(0)              // no "checking", no reply
+  })
+
+  test('with no album store the photo is checked alone, as before', async () => {
+    const { deps, analyzed } = fakeDeps({ collectAlbum: async () => null })
+    await handleMessage(part(21), deps)
+    expect(analyzed[0].images).toHaveLength(1)
+    expect(analyzed[0].imageBase64).toBe('QUJD')
+  })
+
+  test('collectAlbumPart: stores the part, waits, and the lowest message_id leads', async () => {
+    const seen: string[] = []
+    const rows = [{ message_id: 30, file_id: 'a', caption: null }, { message_id: 31, file_id: 'b', caption: 'текст' },
+      { message_id: 32, file_id: 'c', caption: null }, { message_id: 33, file_id: 'd', caption: null }, { message_id: 34, file_id: 'e', caption: null }]
+    const fetchImpl = async (u: string, i: RequestInit) => {
+      seen.push(`${i.method} ${u.split('/rest/v1/')[1].split('?')[0]}`)
+      return { ok: true, json: async () => (i.method === 'GET' ? rows : null) }
+    }
+    const opts = { url: 'https://x.supabase.co', serviceKey: 'k', fetchImpl, sleep: async () => undefined }
+    const lead = await collectAlbumPart({ groupId: 'g', chatId: 1, messageId: 30, fileId: 'a', caption: '' }, opts)
+    expect(lead).toEqual({ lead: true, fileIds: ['a', 'b', 'c', 'd'], caption: 'текст', total: 5 })   // at most 4 photos
+    const other = await collectAlbumPart({ groupId: 'g', chatId: 1, messageId: 32, fileId: 'c', caption: '' }, opts)
+    expect(other?.lead).toBe(false)
+    expect(seen.slice(0, 2)).toEqual(['POST tg_album_parts', 'GET tg_album_parts'])
+  })
+
+  test('collectAlbumPart: no table or no key -> null (each photo is checked alone)', async () => {
+    const fetchImpl = async () => ({ ok: false, json: async () => ({}) })
+    expect(await collectAlbumPart({ groupId: 'g', chatId: 1, messageId: 1, fileId: 'a', caption: '' },
+      { url: 'https://x.supabase.co', serviceKey: 'k', fetchImpl, sleep: async () => undefined })).toBeNull()
+    expect(await collectAlbumPart({ groupId: 'g', chatId: 1, messageId: 1, fileId: 'a', caption: '' },
+      { url: '', serviceKey: '' })).toBeNull()
+  })
+})
+

@@ -3896,3 +3896,23 @@ and the open menu's 'English' item. Found while running the suite for P475; it f
 the dropdown gets data-testid="lang-menu"; the test clicks the toggle by aria-haspopup and checks items inside the menu.
 
 **Status:** DONE
+
+## PATTERN 479: An album of screenshots got one separate answer per photo in the Telegram bot
+
+**Date:** 2026-12-11  **Repo:** hadith-verifier  **Severity:** feature gap (bot)
+
+**What happened.** After P475 the site reads up to 4 screenshots of one post together; the bot still did not. Telegram
+delivers an album as one update per photo (same media_group_id), often to different Vercel instances, so a long post
+split over 3 screenshots got three "checking" messages and three partial answers.
+
+**Fix.** lib/telegram-album.ts collectAlbumPart stores each part in public.tg_album_parts
+(supabase/migrations/20261211_tg_album_parts.sql, RLS on, service role only), waits 2.5 s and reads the group back: the
+lowest message_id is the lead. lib/telegram-handler.ts: a non-lead part returns without sending anything; the lead
+downloads up to MAX_IMAGES photos and analyzes them as one post (images[] into lib/analyze.ts), with the album caption
+as the text. Limits are counted once, by the lead. Store unavailable (table missing, no key, network) -> null and each
+photo is checked alone, exactly as before. Old parts are deleted by the lead after a day.
+Tests: tests/telegram-bot.spec.ts 'album (P479)' - 4 tests.
+
+**Tripwire:** an album part that arrives more than 2.5 s after the first is answered on its own.
+
+**Status:** DONE in code; the migration is run once in the Supabase SQL editor.

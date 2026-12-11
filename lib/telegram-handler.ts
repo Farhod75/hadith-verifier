@@ -5,6 +5,7 @@
 // can drive it without Telegram, the model or the network.
 
 import type { AnalyzeInput, AnalyzeOutcome } from '@/lib/analyze'
+import type { AlbumPart, AlbumResult } from '@/lib/telegram-album'
 import { rateLimitMessage } from '@/lib/analyze-limit'
 import {
   type BotLang, MIN_TEXT, classifyInput, detectPostLang, formatBlocks, langFromTelegram, pack, scribeLang,
@@ -19,6 +20,7 @@ export type TgMessage = {
   chat: { id: number; type: string }
   from?: { id: number; language_code?: string }
   text?: string; caption?: string
+  media_group_id?: string   // P479: photos sent together as an album
   photo?: { file_id: string; file_size?: number }[]
   document?: TgFile
   video?: TgFile; video_note?: TgFile; animation?: TgFile; voice?: TgFile; audio?: TgFile
@@ -36,6 +38,8 @@ export type Deps = {
   // P411: answered by the shared Supabase counter in production (lib/shared-limit.ts)
   videoUserAllowed: (userId: number) => boolean | Promise<boolean>
   videoDailyAllowed: () => boolean | Promise<boolean>
+  // P479: shared store for album parts; absent or null -> each photo is checked alone
+  collectAlbum?: (part: AlbumPart) => Promise<AlbumResult>
 }
 
 export const USER_HOURLY_CAP = 10
@@ -93,7 +97,7 @@ const html = { parse_mode: 'HTML', link_preview_options: { is_disabled: true } }
 export async function handleMessage(msg: TgMessage, deps: Deps): Promise<void> {
   const chatId = msg.chat.id
   const appLang = langFromTelegram(msg.from?.language_code)
-  const text = msg.text || msg.caption || ''
+  let text = msg.text || msg.caption || ''
 
   if (msg.text && msg.text.startsWith('/')) {
     const cmd = msg.text.split(/\s+/)[0].slice(1).split('@')[0].toLowerCase()
@@ -109,6 +113,18 @@ export async function handleMessage(msg: TgMessage, deps: Deps): Promise<void> {
 
   const imageFile = msg.photo?.length ? msg.photo[msg.photo.length - 1].file_id
     : (msg.document && (msg.document.mime_type || '').startsWith('image/')) ? msg.document.file_id : null
+  // P479: an album arrives as one message per photo; only the first part answers, for all of them
+  let imageFiles: string[] = imageFile ? [imageFile] : []
+  if (imageFile && msg.media_group_id && deps.collectAlbum) {
+    const album = await deps.collectAlbum({
+      groupId: msg.media_group_id, chatId: msg.chat.id, messageId: msg.message_id, fileId: imageFile, caption: text,
+    })
+    if (album) {
+      if (!album.lead) return
+      imageFiles = album.fileIds
+      text = album.caption || text
+    }
+  }
   const media = mediaOf(msg)
   const kind = classifyInput(text, !!imageFile, !!media)
   let lang: BotLang = detectPostLang(text) || appLang
@@ -133,12 +149,13 @@ export async function handleMessage(msg: TgMessage, deps: Deps): Promise<void> {
 
   try {
     await deps.send('sendChatAction', { chat_id: chatId, action: 'typing' })
-    let image: { base64: string; mediaType: string } | null = null
+    let images: { base64: string; mediaType: string }[] = []
     let postText = text
     const extra: { transcript?: string } = {}
-    if (kind === 'image' && imageFile) {
-      image = await deps.downloadImage(imageFile)
-      if (!image) { await replace({ text: ui('failed', lang) }); return }
+    if (kind === 'image' && imageFiles.length) {
+      const got = await Promise.all(imageFiles.map(f => deps.downloadImage(f)))
+      if (got.some(g => !g)) { await replace({ text: ui('failed', lang) }); return }
+      images = got as { base64: string; mediaType: string }[]
     }
     if (kind === 'video') {
       const file = await deps.downloadMedia(media!.file_id)
@@ -153,7 +170,8 @@ export async function handleMessage(msg: TgMessage, deps: Deps): Promise<void> {
       extra.transcript = transcript
     }
     const outcome = await deps.analyze({
-      postText, lang, imageBase64: image?.base64, imageMediaType: image?.mediaType,
+      postText, lang, imageBase64: images[0]?.base64, imageMediaType: images[0]?.mediaType,
+      images: images.length ? images.map(i => ({ data: i.base64, mediaType: i.mediaType })) : undefined,
     })
     if (!outcome.ok) { await replace({ text: ui('failed', lang) }); return }
     const messages = pack(formatBlocks(outcome.result, lang, extra))
