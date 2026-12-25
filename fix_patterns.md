@@ -3933,3 +3933,19 @@ language buttons (no autoLang). Tests: tests/telegram-bot.spec.ts 'reply languag
 **Tripwire:** none - a wrong reply_lang falls back to the app language, never to an unknown one.
 
 **Status:** DONE
+
+---
+
+## PATTERN 510: Latin letters inside Cyrillic Uzbek words in the UI
+
+**Date:** 2026-12-25  **Repo:** hadith-verifier  **Severity:** visible UI defect (web and Android, which wraps the site)
+
+**What happened.** The operator saw a tag-filter label ending in Latin "lar" on Android. A scan found a second word with Latin "amo" in the Cyrillic Uzbek block of lib/i18n.ts.
+
+**Fix.** Both words retyped in Cyrillic.
+
+**Rule.** UI strings are scanned for words that mix Cyrillic and Latin letters; allowed exceptions are listed in the test.
+
+**Tripwire:** tests/i18n-mixed-script.spec.ts
+
+**Status:** FIXED
