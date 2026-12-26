@@ -331,6 +331,7 @@ When fixing a bug, Claude Code MUST append an entry here:
 - Repo: https://github.com/Farhod75/hadith-verifier
 - CI: https://github.com/Farhod75/hadith-verifier/actions
 - Source authorities: Dorar.net, Sunnah.com, HadeethEnc.com (Tier 1)
+- Android (Google Play closed test, `com.hadithverifier.app`): testers join https://groups.google.com/g/hadithverifier-testers then https://play.google.com/apps/testing/com.hadithverifier.app, wait 5-15 min, install. Step-by-step invitation in RU/UZ/TJ/EN: `docs/HV_TESTER_INVITE.md` (2026-12-26).
 
 ---
 
