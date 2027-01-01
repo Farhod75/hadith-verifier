@@ -220,6 +220,12 @@ AI tool detecting fabricated or weak hadiths on social media (FB, Instagram, Wha
 - Video check (P405): a video sent to the bot -> Telegram `getFile` (20 MB) -> ElevenLabs Scribe (`scribe_v2`, env ELEVENLABS_API_KEY, optional ELEVENLABS_STT_MODEL) -> the same `analyzePost`; every video LINK (Instagram, TikTok, YouTube, Facebook) gets "send the file" - TikTok's oEmbed has no caption since 2026 (P406). Caps: 3 videos per user per day, 30 a day - counted in Supabase `rate_counters` (P411), not in memory. Design and decisions: `REEL_LINK_CHECK.md`.
 - Triggers Slack alerts for CRITICAL severity
 
+### Auto-fix agent
+- `agents/playwright_agent.py` + `.github/workflows/auto-fix.yml` - when Playwright tests fail in CI on main, it reads
+  the job log, makes one paid Claude call, and opens a branch + PR. A human reviews and merges; it never pushes to main.
+  No Claude call for setup failures, when main has moved on, or while an agent fix waits for review.
+  Tests: `tests/python/test_playwright_agent.py` (offline).
+
 ### Documentation
 - `QA_STANDARDS.md` — testing standards (this file's source of truth for QA rules)
 - `fix_patterns.md` — 140 patterns as of 2026-10-01, ONE sequence shared with

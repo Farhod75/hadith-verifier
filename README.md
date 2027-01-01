@@ -261,7 +261,7 @@ Counts from `npx playwright test --list --project=chromium`.
 
 | Agent | File | Trigger | Purpose |
 |---|---|---|---|
-| Auto-Fix | agents/playwright_agent.py | CI test failure | Auto-PRs fixes for failing tests |
+| Auto-Fix | agents/playwright_agent.py | Playwright tests fail on main | Suggests a fix as a branch + PR for human review; never pushes to main |
 
 
 ---

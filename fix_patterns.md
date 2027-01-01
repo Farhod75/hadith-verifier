@@ -3970,3 +3970,28 @@ added another one after `{tr.searchPopular}`.
 and UZ, and a scan of app/page.tsx for every label that ends with a colon. All five failed before the fix.
 
 **Status:** FIXED
+
+---
+
+## PATTERN 539: the auto-fix agent never started, and could not have worked if it had
+
+**Date:** 2027-01-01  **Repo:** hadith-verifier  **Severity:** medium (an agent the README lists as working did nothing)
+
+**What happened.** Asked which agents act on results, a check found no runs of auto-fix.yml on GitHub. Three defects:
+
+1. The trigger waited for "Playwright Tests" (the JOB name); the workflow is "Hadith Verifier CI/CD". P025 had fixed
+   exactly this in April; commit 6a09631 overwrote it and no test noticed.
+2. Errors were read from `actions/runs/<id>/annotations`, which answers 404. The real annotations say only "exit code 1".
+3. The model had to return the COMPLETE file in 8000 tokens, and the knowledge base was the frozen copy that ends at P080.
+
+**Fix.** Correct name; the failure report is cut from the failed job's log; the model returns small old/new edits, each
+checked (allowed file, occurs once, adds no skip or ts-ignore) and type-checked before a branch is pushed; the knowledge
+base is the tail of the root fix_patterns.md. Number 538 is left for hadith-reels, where a set was being closed in parallel.
+
+**Limits.** At most one Claude call per failed run, and none for setup failures, when main has moved on, or while an
+agent fix waits. The PR is a suggestion: its tests are not run automatically, a human runs them and merges.
+
+**Tripwire:** tests/python/test_playwright_agent.py - compares the workflow names, and proves with a faked GitHub and
+Claude that the push goes to agent/fix-* only.
+
+**Status:** FIXED in code; not yet seen on a real CI failure.
