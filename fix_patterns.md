@@ -3949,3 +3949,24 @@ language buttons (no autoLang). Tests: tests/telegram-bot.spec.ts 'reply languag
 **Tripwire:** tests/i18n-mixed-script.spec.ts
 
 **Status:** FIXED
+
+---
+
+## PATTERN 537: "Popular::" - a label got a second colon from the page
+
+**Date:** 2027-01-01  **Repo:** hadith-verifier  **Severity:** minor (visible typo on the web and in the Android app)
+
+**What happened.** Osama, a tester in the Google Play closed test, reported "Popular::" before the tags on the Search tab.
+It was there in every UI language.
+
+**Root cause.** `searchPopular` in lib/i18n.ts already ends with a colon in all six language blocks, and app/page.tsx
+added another one after `{tr.searchPopular}`.
+
+**Fix.** The colon is removed from app/page.tsx; the translations are unchanged.
+
+**Rule.** The colon of a label lives in lib/i18n.ts only. A label whose translation ends with a colon gets none in JSX.
+
+**Tripwire:** tests/hadith-verifier.spec.ts 'One colon after a label (P537)' - the label on the Search tab in EN, RU, TJ
+and UZ, and a scan of app/page.tsx for every label that ends with a colon. All five failed before the fix.
+
+**Status:** FIXED

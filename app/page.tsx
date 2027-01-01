@@ -917,7 +917,7 @@ export default function Home() {
                 </button>
               </div>
               <div className="mt-3">
-                <span className="text-xs text-gray-400 mr-2">{tr.searchPopular}:</span>
+                <span className="text-xs text-gray-400 mr-2">{tr.searchPopular}</span>
                 {['salah','fasting','iman','character','knowledge','taqwa'].map(tag => (
                   <button key={tag} onClick={() => { setSearchTag(tag); setTimeout(searchHadiths, 100) }}
                     className="text-xs px-2 py-1 rounded-full border border-gray-200 text-gray-500 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 mr-1 mb-1">

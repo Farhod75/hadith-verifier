@@ -1,4 +1,6 @@
 import { test, expect, Page } from '@playwright/test'
+import fs from 'fs'
+import path from 'path'
 import { FABRICATED_POSTS, VALID_SOURCE_DOMAINS } from './fixtures/test-data'
 
 // ─── DESIGN DECISION (P043) ───────────────────────────────────────────────────
@@ -311,6 +313,30 @@ test.describe('Tabs fit a phone screen in every language (P464)', () => {
       expect(box && box.x >= 0 && box.x + box.width <= 412).toBe(true)
     })
   }
+})
+
+// P537: the label already ends with a colon in lib/i18n.ts, the page must not add another
+test.describe('One colon after a label (P537)', () => {
+  for (const lang of ['English', 'Русский', 'Тоҷикӣ', 'Ўзбек']) {
+    test(`Popular tags label on the Search tab - ${lang}`, async ({ page }) => {
+      await page.goto('/')
+      if (lang !== 'English') {
+        await page.locator('header button').filter({ hasText: /English/ }).first().click()
+        await page.locator('header').getByRole('button', { name: new RegExp(lang) }).click()
+      }
+      await page.getByTestId('tabs').getByRole('button', { name: /🔍/ }).click()
+      const label = page.getByRole('button', { name: '#salah' }).locator('xpath=preceding-sibling::span')
+      await expect(label).toHaveText(/[^:\s]:$/)
+    })
+  }
+
+  test('no label that ends with a colon gets a second one in the page', () => {
+    const i18n = fs.readFileSync(path.join(__dirname, '..', 'lib', 'i18n.ts'), 'utf-8')
+    const page = fs.readFileSync(path.join(__dirname, '..', 'app', 'page.tsx'), 'utf-8')
+    const keys = Array.from(new Set(Array.from(i18n.matchAll(/^\s+(\w+):\s*'.*:',/gm)).map(m => m[1])))
+    expect(keys).toContain('searchPopular')
+    expect(keys.filter(k => page.includes(`{tr.${k}}:`))).toEqual([])
+  })
 })
 
 // P475: several screenshots of one post, shown as numbered tiles, up to four
