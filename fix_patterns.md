@@ -3995,3 +3995,24 @@ agent fix waits. The PR is a suggestion: its tests are not run automatically, a 
 Claude that the push goes to agent/fix-* only.
 
 **Status:** FIXED in code; not yet seen on a real CI failure.
+
+---
+
+## PATTERN 540: tag names stayed in English in every UI language
+
+**Date:** 2027-01-01  **Repo:** hadith-verifier  **Severity:** minor (seen by the operator on Android, 2026-12-25)
+
+**What happened.** The tag filter, the popular tags and the tags under each result showed the raw value of
+hadith_library.tags ("salah", "fasting") in the Uzbek, Tajik and Russian UI.
+
+**Fix.** lib/tag-labels.ts: tagLabel(tag, lang). The words are those of hadith-reels lib/tags.ts, already used in the
+reels' captions, written as words instead of hashtags; Uzbek Latin is the same words in Latin letters. The value sent
+to /api/search stays English. An unknown tag is shown as it is.
+
+**Limits.** Arabic UI still shows English tags: no reviewed Arabic list. The list is a copy; a tag added to
+hadith-reels lib/tags.ts must be added here too.
+
+**Tripwire:** tests/hadith-verifier.spec.ts 'Tag names follow the UI language (P540)' - five languages, no two options with
+the same name, no Latin letters in the Cyrillic lists; tests/i18n-mixed-script.spec.ts also scans lib/tag-labels.ts.
+
+**Status:** FIXED

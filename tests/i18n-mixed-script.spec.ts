@@ -10,8 +10,8 @@ const ALLOWED = new Set(['Facebook\u043d\u0438'])
 const CYRILLIC = new RegExp('\\p{Script=Cyrillic}', 'u')
 const LATIN = new RegExp('\\p{Script=Latin}', 'u')
 
-test('i18n strings have no mixed Cyrillic/Latin words', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'i18n.ts'), 'utf-8')
+for (const file of ['i18n.ts', 'tag-labels.ts']) test(`${file} has no mixed Cyrillic/Latin words`, () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf-8')
   const words = source.replace(/\\[ntr]/g, ' ').match(new RegExp('\\p{L}+', 'gu')) ?? []
   const mixed = words.filter(
     w => CYRILLIC.test(w) && LATIN.test(w) && !ALLOWED.has(w)

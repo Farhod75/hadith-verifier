@@ -6,6 +6,7 @@ import SpeechInput from '@/components/SpeechInput'
 import TTSPlayer from '@/components/TTSPlayer'
 import InstallButton from '@/components/InstallButton'
 import { sharedText } from '@/lib/share'
+import { tagLabel } from '@/lib/tag-labels'
 
 type ReplyLang = 'en' | 'uz' | 'ar' | 'ru' | 'tj'
 type Tab = 'analyze' | 'dua' | 'sources' | 'admin' | 'search'
@@ -886,7 +887,7 @@ export default function Home() {
                   {['salah','fasting','ramadan','zakat','hajj','iman','quran','knowledge',
                     'character','charity','patience','gratitude','taqwa','brotherhood',
                     'family','heart','deeds','intentions','speech','forgiveness'].map(tag => (
-                    <option key={tag} value={tag}>{tag}</option>
+                    <option key={tag} value={tag}>{tagLabel(tag, appLang)}</option>
                   ))}
                 </select>
                 <select value={searchGrade} onChange={e => setSearchGrade(e.target.value)}
@@ -921,7 +922,7 @@ export default function Home() {
                 {['salah','fasting','iman','character','knowledge','taqwa'].map(tag => (
                   <button key={tag} onClick={() => { setSearchTag(tag); setTimeout(searchHadiths, 100) }}
                     className="text-xs px-2 py-1 rounded-full border border-gray-200 text-gray-500 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 mr-1 mb-1">
-                    #{tag}
+                    #{tagLabel(tag, appLang)}
                   </button>
                 ))}
               </div>
@@ -957,7 +958,7 @@ export default function Home() {
                         {h.tags.map((tag: string) => (
                           <button key={tag} onClick={() => { setSearchTag(tag); searchHadiths() }}
                             className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100">
-                            #{tag}
+                            #{tagLabel(tag, appLang)}
                           </button>
                         ))}
                       </div>

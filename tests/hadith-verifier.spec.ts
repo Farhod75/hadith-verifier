@@ -325,7 +325,7 @@ test.describe('One colon after a label (P537)', () => {
         await page.locator('header').getByRole('button', { name: new RegExp(lang) }).click()
       }
       await page.getByTestId('tabs').getByRole('button', { name: /🔍/ }).click()
-      const label = page.getByRole('button', { name: '#salah' }).locator('xpath=preceding-sibling::span')
+      const label = page.getByRole('button', { name: /^#(salah|намаз|намоз)$/ }).locator('xpath=preceding-sibling::span')
       await expect(label).toHaveText(/[^:\s]:$/)
     })
   }
@@ -337,6 +337,29 @@ test.describe('One colon after a label (P537)', () => {
     expect(keys).toContain('searchPopular')
     expect(keys.filter(k => page.includes(`{tr.${k}}:`))).toEqual([])
   })
+})
+
+// P540: tag names on the Search tab follow the UI language, the value sent to the API stays English
+test.describe('Tag names follow the UI language (P540)', () => {
+  const WORDS: [string, string, string][] = [
+    ['English', 'salah', 'fasting'], ['Русский', 'намаз', 'пост'], ['Тоҷикӣ', 'намоз', 'рӯза'],
+    ['Ўзбек', 'намоз', 'рўза'], ["O'zbek", 'namoz', "ro'za"],
+  ]
+  for (const [lang, prayer, fasting] of WORDS) {
+    test(`Filter and popular tags - ${lang}`, async ({ page }) => {
+      await page.goto('/')
+      if (lang !== 'English') {
+        await page.locator('header button').filter({ hasText: /English/ }).first().click()
+        await page.locator('header').getByRole('button', { name: new RegExp(lang) }).click()
+      }
+      await page.getByTestId('tabs').getByRole('button', { name: /🔍/ }).click()
+      await expect(page.getByRole('button', { name: `#${prayer}`, exact: true })).toBeVisible()
+      await expect(page.locator('option[value="fasting"]')).toHaveText(fasting)
+      const names = await page.locator('select').filter({ has: page.locator('option[value="fasting"]') }).locator('option').allInnerTexts()
+      expect(new Set(names).size).toBe(names.length)
+      if (['Русский', 'Тоҷикӣ', 'Ўзбек'].includes(lang)) expect(names.filter(n => /[a-z]/i.test(n))).toEqual([])
+    })
+  }
 })
 
 // P475: several screenshots of one post, shown as numbered tiles, up to four
